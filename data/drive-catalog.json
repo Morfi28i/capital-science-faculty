@@ -47110,20 +47110,6 @@
     "note": "1st Physics Group (B) › unsorted › Not summarized › zoology"
   },
   {
-    "id": "14xG_BVgEKQ7Wz9HKftRK8BP-dKOMWHvj",
-    "parentId": "1sGnVJ9LynTKy7YUKE_0VkeL1H3E_Mxgx",
-    "title": "Lab zoology 1 finally.pdf",
-    "url": "https://drive.google.com/file/d/14xG_BVgEKQ7Wz9HKftRK8BP-dKOMWHvj/view",
-    "kind": "drive",
-    "file": true,
-    "type": "file",
-    "category": "2026/2027",
-    "categoryAr": "دفعة 2026/2027",
-    "categoryEn": "Class of 2026/27",
-    "note": "1st Physics Group (B) › unsorted › Not summarized › zoology",
-    "mime": "application/pdf"
-  },
-  {
     "id": "1yNa7NasKRIWHPqKlFd2L-H-TpXOlJYB4",
     "parentId": "1MbAsYdPnh3lI_6s1C5nHj9IaQDxVfhFL",
     "title": "Book",
@@ -47362,6 +47348,19 @@
     "parentId": "1peCgDncK5uLcrILJ4Lq58HkeYY3ccjLK",
     "title": "Book",
     "url": "https://drive.google.com/drive/folders/1nquix8rVUaaZl8EhwA9EvWKYuzm51nd4",
+    "kind": "drive",
+    "file": false,
+    "type": "folder",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › unsorted › summarized › zoology"
+  },
+  {
+    "id": "10ltHEI5LczJwf2oKJp0zT7spQr8GT6LF",
+    "parentId": "1peCgDncK5uLcrILJ4Lq58HkeYY3ccjLK",
+    "title": "Lab zoology 1 finally",
+    "url": "https://drive.google.com/drive/folders/10ltHEI5LczJwf2oKJp0zT7spQr8GT6LF",
     "kind": "drive",
     "file": false,
     "type": "folder",
@@ -47782,6 +47781,48 @@
     "categoryAr": "دفعة 2026/2027",
     "categoryEn": "Class of 2026/27",
     "note": "1st Physics Group B › Materials › Algebra › اسألة السكشن غير محلولة"
+  },
+  {
+    "id": "182yJNlT7YsFyZk9RDve2-P4mnt25XACV",
+    "parentId": "1ttYtxB1cwpeVW143hdJJoDO7eg14IzP1",
+    "title": "اثبات Ferrari's Method  .pdf",
+    "url": "https://drive.google.com/file/d/182yJNlT7YsFyZk9RDve2-P4mnt25XACV/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Algebra › اسألة السكشن غير محلولة",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1W2d98EryCxeGoHRlEEjSMifA5VqzC66j",
+    "parentId": "1ttYtxB1cwpeVW143hdJJoDO7eg14IzP1",
+    "title": "Cardan's method.pdf",
+    "url": "https://drive.google.com/file/d/1W2d98EryCxeGoHRlEEjSMifA5VqzC66j/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Algebra › اسألة السكشن غير محلولة",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1hu7lcWsEjs9iqIWAyO6sksoK6r3hQBRo",
+    "parentId": "1ttYtxB1cwpeVW143hdJJoDO7eg14IzP1",
+    "title": "Ferrari's Method .pdf",
+    "url": "https://drive.google.com/file/d/1hu7lcWsEjs9iqIWAyO6sksoK6r3hQBRo/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Algebra › اسألة السكشن غير محلولة",
+    "mime": "application/pdf"
   },
   {
     "id": "1SS6h84-9YYJtmsRBBhsNA6zxj3OT-mKm",
@@ -49161,6 +49202,20 @@
     "mime": "application/pdf"
   },
   {
+    "id": "1LaCoG43gNPaQJvU_ygc8C3juEWIreWlz",
+    "parentId": "1GyeWrsxjXbHJDBMRuHmEDInFW1ojzESg",
+    "title": "Chapter 5- Solution.pdf",
+    "url": "https://drive.google.com/file/d/1LaCoG43gNPaQJvU_ygc8C3juEWIreWlz/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Physical chemistry › Lectures",
+    "mime": "application/pdf"
+  },
+  {
     "id": "1XMGXvCDrLUOzrtlnYLW2s5vRcvp-Qo0K",
     "parentId": "1GyeWrsxjXbHJDBMRuHmEDInFW1ojzESg",
     "title": "Lec 1",
@@ -49298,9 +49353,23 @@
     "note": "1st Physics Group B › Materials › Physical chemistry › Videos"
   },
   {
+    "id": "1PUlvLdowiEIkXK2tSYhmzIoQavWF1Hok8Kchwsdxels",
+    "parentId": "16eY7epY7oax8Ec9aN72NlF62GfZ6eK8s",
+    "title": "lec 7",
+    "url": "https://docs.google.com/document/d/1PUlvLdowiEIkXK2tSYhmzIoQavWF1Hok8Kchwsdxels/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Physical chemistry › Videos",
+    "mime": "application/vnd.google-apps.document"
+  },
+  {
     "id": "1FbwktRxjbnLme5TEF368xBsupEZfrTgN",
     "parentId": "16eY7epY7oax8Ec9aN72NlF62GfZ6eK8s",
-    "title": "Chapter 4 Intermolecular forces",
+    "title": "lec6)Chapter 4 Intermolecular forces)",
     "url": "https://drive.google.com/file/d/1FbwktRxjbnLme5TEF368xBsupEZfrTgN/view",
     "kind": "drive",
     "file": true,
@@ -49316,6 +49385,20 @@
     "parentId": "16eY7epY7oax8Ec9aN72NlF62GfZ6eK8s",
     "title": "significant figure (lec 1).mp4",
     "url": "https://drive.google.com/file/d/1Ftz7Mrf-YdDFq0z5Q1tGdKlSgf7PqDrB/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Physical chemistry › Videos",
+    "mime": "video/mp4"
+  },
+  {
+    "id": "10Km-hUzb4HwxEGilswTZ60MDdIitCzjM",
+    "parentId": "16eY7epY7oax8Ec9aN72NlF62GfZ6eK8s",
+    "title": "Thermochemistry_.mp4",
+    "url": "https://drive.google.com/file/d/10Km-hUzb4HwxEGilswTZ60MDdIitCzjM/view",
     "kind": "drive",
     "file": true,
     "type": "file",
@@ -49490,6 +49573,20 @@
     "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
   },
   {
+    "id": "1-Q113eqM79p0te0kX4U_uis1rdxsJ76a",
+    "parentId": "1W7adA04QZUQGqhGuTqjkKc9px3lpyGjR",
+    "title": "Lab zoology 1 finally.pdf",
+    "url": "https://drive.google.com/file/d/1-Q113eqM79p0te0kX4U_uis1rdxsJ76a/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group B › Materials › Zoology › Sections",
+    "mime": "application/pdf"
+  },
+  {
     "id": "1UhAan4b_GfzLLf2o3q2xlPF4in7qin4w",
     "parentId": "1W7adA04QZUQGqhGuTqjkKc9px3lpyGjR",
     "title": "Lab zoology 1 finally.pdf",
@@ -49633,6 +49730,20 @@
     "categoryAr": "دفعة 2026/2027",
     "categoryEn": "Class of 2026/27",
     "note": "1st Physics Group (B) › unsorted › summarized › Introduction to Computer Science › Intro to CS Session 8",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "14xG_BVgEKQ7Wz9HKftRK8BP-dKOMWHvj",
+    "parentId": "10ltHEI5LczJwf2oKJp0zT7spQr8GT6LF",
+    "title": "Lab zoology 1 finally.pdf",
+    "url": "https://drive.google.com/file/d/14xG_BVgEKQ7Wz9HKftRK8BP-dKOMWHvj/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › unsorted › summarized › zoology › Lab zoology 1 finally",
     "mime": "application/pdf"
   },
   {
