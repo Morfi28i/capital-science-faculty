@@ -41546,6 +41546,19 @@
     "note": "1st Physics Group (B) › General physics I › lab"
   },
   {
+    "id": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
+    "parentId": "1jEaCr2vXk2Ieomx5ZtBBHOooI-y-IHpc",
+    "title": "Lec 6",
+    "url": "https://drive.google.com/drive/folders/1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
+    "kind": "drive",
+    "file": false,
+    "type": "folder",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › General physics I › lab"
+  },
+  {
     "id": "1thDGkmXoBtYq_P7kXpzXabddFbYtn03K",
     "parentId": "1jEaCr2vXk2Ieomx5ZtBBHOooI-y-IHpc",
     "title": "Lec 7",
@@ -42660,6 +42673,20 @@
     "mime": "application/pdf"
   },
   {
+    "id": "1ijZxk7onYNtFF03_JlNY7P4r27Pmt0NH",
+    "parentId": "1VUgW5i1MMJClZaXTUnzrvhEitQ_eoz0F",
+    "title": "Intro to CS Session 7 - ملخص وأهم النقاط (سلايدز) - عربي.pdf",
+    "url": "https://drive.google.com/file/d/1ijZxk7onYNtFF03_JlNY7P4r27Pmt0NH/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › Introduction to Computer Science › Intro to CS Session 7",
+    "mime": "application/pdf"
+  },
+  {
     "id": "1PrTOAfKNHDedK3uCOYm0a2KN_slcUbdS",
     "parentId": "1VUgW5i1MMJClZaXTUnzrvhEitQ_eoz0F",
     "title": "Intro to CS Session 7 - ملخص وأهم النقاط (سلايدز).pdf",
@@ -42685,6 +42712,34 @@
     "categoryAr": "دفعة 2026/2027",
     "categoryEn": "Class of 2026/27",
     "note": "1st Physics Group (B) › Introduction to Computer Science › Intro to CS Session 7",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1S8wqCs_jhx_RNB-8TlHRDlO0tPd5P3_F",
+    "parentId": "1ET3rl1IQ9e-cBohRe0kuzFRmBh11Zwgt",
+    "title": "Intro to CS Session 8 - ملخص وأهم النقاط (سلايدز) - عربي.pdf",
+    "url": "https://drive.google.com/file/d/1S8wqCs_jhx_RNB-8TlHRDlO0tPd5P3_F/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › Introduction to Computer Science › Intro to CS Session 8",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1IA2GGDmLZu38WxbVRwpcqVYr_t5h3dfc",
+    "parentId": "1ET3rl1IQ9e-cBohRe0kuzFRmBh11Zwgt",
+    "title": "Intro to CS Session 8 - ملخص وأهم النقاط (سلايدز).pdf",
+    "url": "https://drive.google.com/file/d/1IA2GGDmLZu38WxbVRwpcqVYr_t5h3dfc/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › Introduction to Computer Science › Intro to CS Session 8",
     "mime": "application/pdf"
   },
   {
@@ -47178,6 +47233,48 @@
     "mime": "application/pdf"
   },
   {
+    "id": "1Lvmj0KdP06xDDkxBaniWkOpVe7ODbUWm",
+    "parentId": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
+    "title": "Lec 6 - ملخص وأهم النقاط (سلايدز) - عربي.pdf",
+    "url": "https://drive.google.com/file/d/1Lvmj0KdP06xDDkxBaniWkOpVe7ODbUWm/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › General physics I › lab › Lec 6",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1IofaGjXZWrIrwJs5UiaS4UnCXx-jd7nf",
+    "parentId": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
+    "title": "Lec 6 - ملخص وأهم النقاط (سلايدز).pdf",
+    "url": "https://drive.google.com/file/d/1IofaGjXZWrIrwJs5UiaS4UnCXx-jd7nf/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › General physics I › lab › Lec 6",
+    "mime": "application/pdf"
+  },
+  {
+    "id": "1JfKkYHhm58pB7z9m62c6hinBDe8Lhk-_",
+    "parentId": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
+    "title": "Lec 6.pdf",
+    "url": "https://drive.google.com/file/d/1JfKkYHhm58pB7z9m62c6hinBDe8Lhk-_/view",
+    "kind": "drive",
+    "file": true,
+    "type": "file",
+    "category": "2026/2027",
+    "categoryAr": "دفعة 2026/2027",
+    "categoryEn": "Class of 2026/27",
+    "note": "1st Physics Group (B) › General physics I › lab › Lec 6",
+    "mime": "application/pdf"
+  },
+  {
     "id": "1Wzl4JcOYy2BNyjVLA4mEEsYaMJxf7LDp",
     "parentId": "1thDGkmXoBtYq_P7kXpzXabddFbYtn03K",
     "title": "Lec 7 - ملخص وأهم النقاط (سلايدز) - عربي.pdf",
@@ -49177,7 +49274,7 @@
   {
     "id": "1uWwTKPzWsVj_249bKz9yeyeFE4SDTfsU",
     "parentId": "1orRoXgCWSMR4OmIBRvi6QzPBXcOCRjEN",
-    "title": "Whatsapp Scan 6 December 2026 at 14.19.50.pdf",
+    "title": "Section 9",
     "url": "https://drive.google.com/file/d/1uWwTKPzWsVj_249bKz9yeyeFE4SDTfsU/view",
     "kind": "drive",
     "file": true,
@@ -50803,19 +50900,6 @@
     "note": "1st Physics Group (B) › unsorted › summarized › General Chemistry › Physical"
   },
   {
-    "id": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
-    "parentId": "12hW5nBHINQPmfGMBnQMn8DsIlfONVEif",
-    "title": "Lec 6",
-    "url": "https://drive.google.com/drive/folders/1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
-    "kind": "drive",
-    "file": false,
-    "type": "folder",
-    "category": "2026/2027",
-    "categoryAr": "دفعة 2026/2027",
-    "categoryEn": "Class of 2026/27",
-    "note": "1st Physics Group (B) › unsorted › summarized › General physics I › lab"
-  },
-  {
     "id": "1Ct5O0Rzdn7MCDQwo__5552xw5soZElNT",
     "parentId": "1raY_Aqk9nfQz6HxDDvfSApbSTCBbfFsc",
     "title": "Intro to CS - Lab 5 - ملخص وأهم النقاط (سلايدز) - عربي.pdf",
@@ -52154,20 +52238,6 @@
     "categoryEn": "Class of 2026/27",
     "note": "1st Physics Group B › Materials › physics معمل › صور بورد › Lec 4",
     "mime": "image/jpeg"
-  },
-  {
-    "id": "1JfKkYHhm58pB7z9m62c6hinBDe8Lhk-_",
-    "parentId": "1tdq76fXYauAbI8iPzBRGaReyh_jHyCdw",
-    "title": "Lec 6.pdf",
-    "url": "https://drive.google.com/file/d/1JfKkYHhm58pB7z9m62c6hinBDe8Lhk-_/view",
-    "kind": "drive",
-    "file": true,
-    "type": "file",
-    "category": "2026/2027",
-    "categoryAr": "دفعة 2026/2027",
-    "categoryEn": "Class of 2026/27",
-    "note": "1st Physics Group (B) › unsorted › summarized › General physics I › lab › Lec 6",
-    "mime": "application/pdf"
   },
   {
     "id": "1cqyvBf8JJs_XY8bDv_04oOo617gbFX2-",
