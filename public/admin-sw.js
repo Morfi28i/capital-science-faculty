@@ -7,6 +7,8 @@ h1{margin:0 0 6px;font-size:24px}p{margin:0 0 20px;color:light-dark(#5c665f,#96a
 button{min-height:48px;padding:0 28px;border:0;border-radius:99px;background:light-dark(#1d4632,#9fd6b0);color:light-dark(#fffdf8,#0d1611);font:600 16px system-ui,sans-serif;cursor:pointer}
 </style></head><body><main><h1>مفيش نت دلوقتي</h1><p>الداشبورد محتاجة نت عشان تفتح. هترجع لوحدها أول ما النت يرجع.</p><button type="button">جرّب تاني</button></main><script>
 document.querySelector('button').onclick=()=>location.reload();addEventListener('online',()=>location.reload());
+// The online event is not reliable everywhere, so also try the site itself every few seconds.
+setInterval(()=>fetch('/admin.webmanifest',{cache:'no-store'}).then((r)=>r.ok&&location.reload()).catch(()=>{}),5000);
 </script></body></html>`;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
