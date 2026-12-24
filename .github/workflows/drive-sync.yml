@@ -36,6 +36,9 @@ jobs:
     timeout-minutes: 40
     env:
       SITE_URL: ${{ vars.SITE_URL || 'https://capital-science-faculty.onrender.com' }}
+      # The same API through Vercel. Render sometimes answers GitHub's runners with HTTP 429, so every call
+      # tries both addresses before waiting.
+      SITE_URL_BACKUP: ${{ vars.SITE_URL_BACKUP || 'https://capital-science-faculty.vercel.app' }}
       SYNC_AUDIENCE: capital-science-faculty-sync
       SYNC_INTERVAL_HOURS: '2'
     steps:
@@ -47,15 +50,37 @@ jobs:
           INPUT_ALLOW_REMOVALS: ${{ inputs.allow_removals }}
           INPUT_ALLOW_LARGE: ${{ inputs.allow_large }}
         run: |
-          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$SYNC_AUDIENCE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
-          echo "::add-mask::$token"
+          # Call the site (method, path), printing its JSON reply. Keeps trying both addresses for several minutes,
+          # with a fresh OIDC token each round because they expire quickly. Progress goes to stderr.
+          ask_site() {
+            local round base token reply
+            for round in 1 2 3 4 5 6 7 8; do
+              token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$SYNC_AUDIENCE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])') || token=""
+              if [ -n "$token" ]; then
+                echo "::add-mask::$token" >&2
+                for base in "$SITE_URL" "$SITE_URL_BACKUP"; do
+                  if reply=$(curl -fsS --max-time 90 -X "$1" -H "Authorization: Bearer $token" "$base$2") && [ -n "$reply" ]; then
+                    echo "Reached the site through $base (round $round)." >&2
+                    printf '%s' "$reply"
+                    return 0
+                  fi
+                done
+              fi
+              [ "$round" -lt 8 ] && sleep "${RETRY_SECONDS:-45}"
+            done
+            return 1
+          }
           # Evaluate a Python expression on the JSON read from stdin (bound to d); prints true/false.
           field() { python3 -c "import json,sys; d=json.loads(sys.stdin.read() or '{}'); print('true' if ($1) else 'false')" 2>/dev/null || echo false; }
           if [ "$EVENT" = "schedule" ]; then
             # Take a queued dashboard request, if any. The free Render instance may need a minute to wake.
-            reply=$(curl -fsS --retry 3 --retry-all-errors --max-time 90 -X POST \
-              -H "Authorization: Bearer $token" "$SITE_URL/api/sync/claim" || echo '{}')
+            # A check that cannot reach the site fails: it cannot know whether syncing is paused, and a green
+            # run would hide that nothing was synced.
+            if ! reply=$(ask_site POST /api/sync/claim); then
+              echo "::error::Could not reach the site after several minutes; nothing was synced."
+              exit 1
+            fi
             if [ "$(printf '%s' "$reply" | field 'd.get("request") is not None')" = "true" ]; then
               echo "Starting the run requested from the dashboard."
               {
@@ -64,11 +89,6 @@ jobs:
                 echo "allow_removals=$(printf '%s' "$reply" | field '(d.get("request") or {}).get("allowRemovals") is True')"
                 echo "allow_large=false"
               } >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            if [ "$reply" = "{}" ]; then
-              echo "::warning::Could not reach the site; skipping this check."
-              { echo "run=false"; echo "paused=false"; } >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [ "$(printf '%s' "$reply" | field 'd.get("paused") is True')" = "true" ]; then
@@ -100,8 +120,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          state=$(curl -fsS --retry 3 --retry-all-errors --max-time 90 \
-            -H "Authorization: Bearer $token" "$SITE_URL/api/sync/state" || echo '{}')
+          state=$(ask_site GET /api/sync/state || echo '{}')
           if [ "$state" = "{}" ]; then echo "::warning::Could not read the pause flag from the site; continuing."; fi
           paused=$(printf '%s' "$state" | field 'd.get("paused") is True')
           # Manual runs from GitHub always run, even while the dashboard pause is on.
@@ -218,8 +237,11 @@ jobs:
           token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$SYNC_AUDIENCE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
           echo "::add-mask::$token"
-          code=$(curl -sS --retry 3 --retry-all-errors --max-time 90 -o /dev/null -w "%{http_code}" \
-            -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-            --data-binary @sync-payload.json "$SITE_URL/api/sync/report" || true)
-          echo "report posted: HTTP $code"
+          for base in "$SITE_URL" "$SITE_URL_BACKUP" "$SITE_URL"; do
+            code=$(curl -sS --retry 3 --retry-all-errors --max-time 90 -o /dev/null -w "%{http_code}" \
+              -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+              --data-binary @sync-payload.json "$base/api/sync/report" || true)
+            echo "report posted: HTTP $code ($base)"
+            [ "$code" = "200" ] && break
+          done
           if [ "$code" != "200" ]; then echo "::warning::The site did not accept the sync report (HTTP $code)."; fi

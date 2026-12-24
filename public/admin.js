@@ -553,13 +553,6 @@ const when = (iso) =>
         timeStyle: 'short',
       })
     : '—';
-const clock = (iso) =>
-  iso
-    ? new Date(iso).toLocaleTimeString('ar-EG', {
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : '—';
 const triggerLabels = {
   schedule: 'تلقائي',
   workflow_dispatch: 'يدوي من GitHub',
@@ -584,7 +577,7 @@ function itemRows(items, extra = () => '') {
 const githubErrors = {
   not_connected: 'زرار التشغيل لسه مش متربط بـ GitHub. اربطه من خانة "ربط GitHub".',
   bad_format: 'ده مش شكل توكن GitHub. التوكن بيبدأ بـ github_pat_',
-  github_401: 'GitHub رفض التوكن: غالبًا اتنسخ غلط أو انتهت صلاحيته. اعمل واحد جديد.',
+  github_401: 'GitHub مش عارف التوكن ده: يا اتنسخ ناقص، يا انتهت صلاحيته، يا اتلغى. اعمل واحد جديد وانسخه من زرار النسخ.',
   github_403: 'التوكن مش معاه صلاحية Actions: Read and write. عدّل صلاحياته من GitHub.',
   github_404: 'التوكن مش شايف المستودع capital-science-faculty. اختاره في Repository access.',
   github_422: 'GitHub رفض الطلب. جرّب تاني بعد دقيقة.',
@@ -596,7 +589,7 @@ function githubConnectBox(status) {
     return `<section class="admin-box"><h2>ربط GitHub</h2><p>زرار التشغيل متربط عن طريق إعدادات Render.</p></section>`;
   if (status.dispatchConfigured)
     return `<section class="admin-box"><h2>ربط GitHub</h2><div class="admin-row"><span>متربط ✓<small>توكن ينتهي بـ ••••${esc(status.dispatchLast4 || '')}</small></span><button class="delete" id="github-disconnect">فك الربط</button></div></section>`;
-  return `<section class="admin-box" id="github-connect"><h2>ربط GitHub (اختياري)</h2><p>زرار "تشغيل الآن" شغال من غير ربط، بس التشغيل بيبدأ خلال ربع ساعة تقريبًا. لو عايزه يبدأ فورًا اربط GitHub مرة واحدة:</p><ol class="admin-steps"><li>افتح <a href="${tokenUrl}" target="_blank" rel="noopener">صفحة إنشاء توكن على GitHub</a>.</li><li>في <b>Repository access</b> اختار <b>Only select repositories</b> وبعدين <b>capital-science-faculty</b>.</li><li>في <b>Permissions</b> اتأكد إن <b>Actions</b> = <b>Read and write</b>.</li><li>دوس <b>Generate token</b> وانسخ التوكن (بيبدأ بـ github_pat_).</li><li>الزقه هنا ودوس ربط.</li></ol><form class="admin-form" id="github-token-form"><label class="wide">توكن GitHub<input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" dir="ltr" required></label><div class="admin-form-actions"><button class="button primary">ربط</button></div></form><p class="admin-muted">التوكن بيتحفظ على السيرفر بس ومبيرجعش للمتصفح، والسيرفر بيتأكد إنه شغال قبل ما يحفظه.</p></section>`;
+  return `<section class="admin-box" id="github-connect"><h2>ربط GitHub</h2>${status.dispatchExpired ? '<p class="login-error" role="alert">التوكن القديم انتهت صلاحيته أو اتلغى من GitHub. اعمل واحد جديد بالخطوات دي.</p>' : ''}<p>زرار "تشغيل الآن" والتحديث كل ساعتين محتاجين الربط ده عشان يبدأوا في وقتهم. من غيره GitHub بيشغّل المزامنة على مزاجه، كل 3 لـ 7 ساعات تقريبًا. اربطه مرة واحدة:</p><ol class="admin-steps"><li>افتح <a href="${tokenUrl}" target="_blank" rel="noopener">صفحة إنشاء توكن على GitHub</a>.</li><li>في <b>Repository access</b> اختار <b>Only select repositories</b> وبعدين <b>capital-science-faculty</b>.</li><li>في <b>Permissions</b> اتأكد إن <b>Actions</b> = <b>Read and write</b>.</li><li>دوس <b>Generate token</b> وانسخ التوكن (بيبدأ بـ github_pat_).</li><li>الزقه هنا ودوس ربط.</li></ol><form class="admin-form" id="github-token-form"><label class="wide">توكن GitHub<input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" dir="ltr" required></label><div class="admin-form-actions"><button class="button primary">ربط</button></div></form><p class="admin-muted">التوكن بيتحفظ على السيرفر بس ومبيرجعش للمتصفح، والسيرفر بيتأكد إنه شغال قبل ما يحفظه.</p></section>`;
 }
 function wireGithubConnect(status) {
   const form = document.querySelector('#github-token-form');
@@ -998,7 +991,9 @@ function syncHero(status) {
   const run = status.latest;
   let state = 'idle',
     title = 'جاهزة',
-    detail = `التشغيل التلقائي الجاي بعد <b data-until="${esc(status.nextRun || '')}">…</b>`;
+    detail = status.dispatchConfigured
+      ? `التشغيل التلقائي الجاي بعد <b data-until="${esc(status.nextRun || '')}">…</b>`
+      : 'بتشتغل كل 3 لـ 7 ساعات تقريبًا. عشان ترجع كل ساعتين اربط GitHub من تحت';
   if (status.runningSince) {
     state = 'running';
     title = 'شغالة دلوقتي';
@@ -1006,7 +1001,7 @@ function syncHero(status) {
   } else if (status.runRequest) {
     state = 'queued';
     title = 'مستنية تبدأ';
-    detail = `هتبدأ خلال حوالي <b data-until="${esc(status.nextCheck || '')}">…</b>`;
+    detail = 'هتبدأ لما GitHub يبص على الطلبات، وده ممكن ياخد كام ساعة';
   } else if (status.paused) {
     state = 'paused';
     title = 'موقوفة مؤقتًا';
@@ -1047,7 +1042,7 @@ async function drawSync() {
       ? `<div class="admin-row"><span>${esc(statusLabels[run.status] || run.status)} · ${run.mode === 'dry-run' ? 'تجربة (من غير حفظ)' : 'حقيقي'}<small>${esc(when(run.finishedAt || run.receivedAt))} · ${esc(triggerLabels[run.trigger] || run.trigger)} · ${run.durationSec ? `${Math.round(run.durationSec / 60)} دقيقة` : ''}${run.commit ? ` · commit ${esc(run.commit.slice(0, 7))}` : run.changed ? ' · فيه تغييرات' : ' · مفيش تغييرات'}</small></span>${run.runUrl ? `<a class="button ghost" href="${esc(run.runUrl)}" target="_blank" rel="noopener">تفاصيل على GitHub</a>` : ''}</div>`
       : '<p class="admin-muted">لسه مفيش أي تشغيل وصل تقريره.</p>'
   }
-  <p class="admin-muted">آخر تحديث ناجح: ${esc(when(status.lastSyncAt))} · التحديث التلقائي الجاي: حوالي ${esc(when(status.nextRun))} (${esc(status.schedule || 'كل ساعتين تقريبًا')}، الموقع بيشغّلها لوحده)</p>
+  <p class="admin-muted">آخر تحديث ناجح: ${esc(when(status.lastSyncAt))} · التحديث التلقائي الجاي: ${status.dispatchConfigured ? `حوالي ${esc(when(status.nextRun))} (${esc(status.schedule || 'كل ساعتين تقريبًا')}، الموقع بيشغّلها لوحده)` : 'لما GitHub يشغّلها، كل 3 لـ 7 ساعات تقريبًا (الموقع مش متربط بـ GitHub)'}</p>
   <section class="stats" aria-label="أرقام آخر تشغيل">${[
     [totals.added, 'اتضاف'],
     [totals.removed, 'اتشال'],
@@ -1062,7 +1057,7 @@ async function drawSync() {
   ${gates ? `<div class="storage-status"><b>المزامنة وقفت للأمان ومحفظتش حاجة:</b><ul>${gates}</ul></div>` : ''}
   ${
     status.runRequest
-      ? `<div class="storage-status" data-persistent="true"><b>فيه طلب تشغيل ${status.runRequest.dryRun ? 'تجربة' : 'حقيقي'} مستني.</b> هيبدأ الساعة ${esc(clock(status.nextCheck))} تقريبًا (GitHub بيبص على الطلبات كل ربع ساعة، وساعات بيتأخر). <button class="button ghost" id="sync-cancel" type="button">إلغاء الطلب</button></div>`
+      ? `<div class="storage-status" data-persistent="true"><b>فيه طلب تشغيل ${status.runRequest.dryRun ? 'تجربة' : 'حقيقي'} مستني.</b> هيبدأ لما GitHub يبص على الطلبات، وده ممكن ياخد كام ساعة. لو عايزه يبدأ فورًا اربط GitHub من تحت. <button class="button ghost" id="sync-cancel" type="button">إلغاء الطلب</button></div>`
       : ''
   }
   <div class="admin-form-actions"><button class="button primary" id="sync-run">تشغيل الآن</button><button class="button ghost" id="sync-dry">تجربة (Dry-run)</button><button class="button ghost" id="sync-pause">${status.paused ? 'استئناف المزامنة' : 'إيقاف مؤقت'}</button></div></section>
@@ -1103,7 +1098,7 @@ async function drawSync() {
       });
       if (result.queued) {
         toast(
-          `اتسجّل طلب التشغيل ✓ هيبدأ الساعة ${clock(result.startsBy)} تقريبًا، والنتيجة تظهر هنا بعدها بـ 4 دقايق.`,
+          `${result.tokenExpired ? 'توكن GitHub انتهت صلاحيته، فالتشغيل هيمشي من غيره. ' : ''}اتسجّل طلب التشغيل ✓ ممكن ياخد كام ساعة لحد ما يبدأ، والنتيجة هتظهر هنا.`,
         );
         drawSync();
       } else toast('اتبعت طلب التشغيل لـ GitHub. النتيجة هتظهر هنا لما يخلص (حوالي 4 دقايق).');

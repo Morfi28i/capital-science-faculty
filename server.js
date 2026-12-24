@@ -378,6 +378,7 @@ async function dispatchToken() {
     dashboardToken = { at: Date.now(), value: doc.exists ? doc.data() : null };
   }
   const saved = dashboardToken.value;
+  if (saved?.expired) return { token: null, source: null, expired: true, last4: saved.last4 };
   return saved?.token
     ? { token: saved.token, source: 'dashboard', last4: saved.last4 }
     : { token: null, source: null };
@@ -415,6 +416,20 @@ function gmailAuthUrl(clientId, account) {
   });
   return auth.toString();
 }
+// GitHub answered 401: the saved token expired or was revoked. Drop it, so runs go back to the queue and the
+// dashboard asks for a new one instead of claiming to be connected.
+async function dropDeadToken(dispatch) {
+  if (dispatch.source !== 'dashboard') return;
+  const ref = firebase().db.collection('syncSecrets').doc('github');
+  // A new token may have been saved in the meantime; leave that one alone.
+  await firebase().db.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    if (doc.exists && doc.get('token') === dispatch.token)
+      tx.set(ref, { expired: true, last4: dispatch.last4 || null, expiredAt: FieldValue.serverTimestamp() });
+  });
+  dashboardToken = { at: 0, value: null };
+  bump('sync');
+}
 // Starts the Drive sync workflow on GitHub and records the start, so the dashboard shows it running until
 // the report arrives. Returns GitHub's HTTP status (204 means started).
 async function dispatchSync(token, { dryRun = false, allowRemovals = false } = {}) {
@@ -445,8 +460,8 @@ async function dispatchSync(token, { dryRun = false, allowRemovals = false } = {
 async function autoSync() {
   try {
     if (!firebaseConfigured()) return;
-    const { token } = await dispatchToken();
-    if (!token) return;
+    const dispatch = await dispatchToken();
+    if (!dispatch.token) return;
     const state = await firebase().db.collection('syncState').doc('latest').get();
     const data = state.exists ? state.data() : {};
     if (data.paused === true) return;
@@ -454,7 +469,8 @@ async function autoSync() {
       started = Date.parse(firestoreTime(data.runStartedAt) || '') || 0;
     if (started > last && Date.now() - started < 60 * 60_000) return;
     if (Date.now() - last < SYNC_INTERVAL_HOURS * 60 * 60_000) return;
-    const status = await dispatchSync(token);
+    const status = await dispatchSync(dispatch.token);
+    if (status === 401) await dropDeadToken(dispatch);
     console.log(`Automatic Drive sync ${status === 204 ? 'started' : `refused by GitHub (HTTP ${status})`}.`);
   } catch (error) {
     console.error('Automatic Drive sync check failed:', error.message);
@@ -1566,6 +1582,7 @@ async function api(req, res, url) {
           dispatchConfigured,
           dispatchSource: dispatch.source,
           dispatchLast4: dispatch.last4 || null,
+          dispatchExpired: dispatch.expired === true,
           reportConfigured: true,
           workflowUrl: `https://github.com/${syncRepo()}/actions/workflows/${SYNC_WORKFLOW}`,
           firebaseConfigured: firebaseConfigured(),
@@ -1613,8 +1630,13 @@ async function api(req, res, url) {
         const d = await body(req, 2000);
         const dryRun = d.dryRun !== false,
           allowRemovals = d.allowRemovals === true;
-        if (!dispatchConfigured) {
-          // No GitHub token: queue the request; the workflow's hourly check starts it.
+        const status = dispatchConfigured
+          ? await dispatchSync(dispatch.token, { dryRun, allowRemovals })
+          : null;
+        const tokenDied = status === 401 && dispatch.source === 'dashboard';
+        if (tokenDied) await dropDeadToken(dispatch);
+        if (!dispatchConfigured || tokenDied) {
+          // No working GitHub token: queue the request; the workflow's hourly check starts it.
           if (!firebaseConfigured()) return json(res, 503, { error: 'Firebase is not configured.' });
           await firebase()
             .db.collection('syncState')
@@ -1634,12 +1656,12 @@ async function api(req, res, url) {
           return json(res, 200, {
             ok: true,
             queued: true,
+            tokenExpired: tokenDied,
             startsBy: nextSyncCheck(),
             dryRun,
             allowRemovals,
           });
         }
-        const status = await dispatchSync(dispatch.token, { dryRun, allowRemovals });
         if (status !== 204)
           return json(res, 502, {
             error: `GitHub refused the run request (HTTP ${status}).`,
