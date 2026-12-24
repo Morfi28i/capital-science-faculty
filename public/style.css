@@ -8032,3 +8032,49 @@ body:has(> .onboarding:not(.out)) .ambient {
   display: grid;
   gap: 12px;
 }
+/* ---------- Dashboard as an installed app ---------- */
+.admin-install[hidden] {
+  display: none;
+}
+.admin-pass-open + .admin-install {
+  margin-top: -14px;
+}
+.install-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-inline-start: 22px;
+  line-height: 1.7;
+}
+.install-steps li::marker {
+  color: var(--gold);
+  font-weight: 700;
+}
+/* The page now runs under the notch and home bar, so the dashboard keeps its own clear edges. */
+.admin-side {
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-inline: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.admin-main {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+@media (max-width: 920px) {
+  .admin-main {
+    padding-inline: max(clamp(16px, 3vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  /* The colour wash is wider than the menu; without this it escaped the menu and widened the whole page. */
+  .admin-side {
+    position: relative;
+  }
+  /* Every section stays readable instead of being squeezed into one row. */
+  .admin-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .admin-nav button {
+    flex: 0 0 auto;
+  }
+  .admin-pass-open + .admin-install {
+    margin-top: -6px;
+  }
+}

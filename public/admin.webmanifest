@@ -1,0 +1,32 @@
+{
+  "id": "/admin",
+  "name": "Capital Science · الداشبورد",
+  "short_name": "CS داشبورد",
+  "description": "إدارة محتوى موقع Capital Science: الجروبات والملفات والرسائل ومزامنة Drive",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1612",
+  "theme_color": "#16201a",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "الرسائل",
+      "url": "/admin#open=messages",
+      "icons": [{ "src": "/icons/admin-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "مزامنة Drive",
+      "url": "/admin#open=sync",
+      "icons": [{ "src": "/icons/admin-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

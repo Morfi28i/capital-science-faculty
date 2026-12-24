@@ -2,12 +2,16 @@ name: Drive sync
 
 on:
   schedule:
-    # A backup check every 15 minutes. It runs a full sync when the last one is 2 hours old or when the
-    # dashboard asked for a run, and otherwise exits in seconds. GitHub often delays or drops scheduled runs,
-    # so the site itself also starts the sync on time (autoSync in server.js); this check just catches up.
+    # A backup check. It runs a full sync when the last one is 2 hours old or when the dashboard asked for a
+    # run, and otherwise exits in seconds. GitHub often delays or drops scheduled runs, so the same check is
+    # started every 30 minutes by drive-sync-clock.yml (input "auto"), and by the site itself while it is awake.
     - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
     inputs:
+      auto:
+        description: 'Automatic check: sync only when it is due or requested, and respect the dashboard pause'
+        type: boolean
+        default: false
       dry_run:
         description: 'Dry run: crawl and report only, never commit'
         type: boolean
@@ -45,7 +49,7 @@ jobs:
       - name: Decide what to run
         id: plan
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.auto && 'schedule' || github.event_name }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_ALLOW_REMOVALS: ${{ inputs.allow_removals }}
           INPUT_ALLOW_LARGE: ${{ inputs.allow_large }}

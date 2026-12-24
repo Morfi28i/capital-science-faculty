@@ -1,0 +1,52 @@
+name: Drive sync clock
+
+# Starts a sync check every 30 minutes without depending on GitHub's unreliable scheduler, on a visitor waking
+# the site, or on a personal token that can expire. Each run waits in the "sync-clock" environment (a 30-minute
+# wait timer, which uses no runner), starts one check of drive-sync.yml, then starts the next clock run.
+# To stop the clock: disable this workflow. To pause syncing only: use the dashboard.
+on:
+  workflow_dispatch:
+  schedule:
+    # Restarts the clock if a run was ever lost. While the clock is going, this run just queues behind it.
+    - cron: '11 */3 * * *'
+
+# One clock at a time; extra runs replace each other in the queue instead of piling up.
+concurrency:
+  group: drive-sync-clock
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    environment: sync-clock
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Keep the half-hour pace
+        # Normally the environment already waited. If its timer is ever removed, wait here, so the clock can
+        # never spin.
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at) || started=""
+          age=$(( $(date +%s) - $(date -d "${started:-now}" +%s) ))
+          left=$(( ${MIN_SECONDS:-1500} - age ))
+          if [ "$left" -gt 0 ]; then echo "Waiting $left more seconds."; sleep "$left"; fi
+      - name: Start a sync check
+        run: |
+          for try in 1 2 3; do
+            gh workflow run drive-sync.yml --ref main -f auto=true -f dry_run=false && exit 0
+            sleep 20
+          done
+          exit 1
+      - name: Start the next clock run
+        if: always()
+        run: |
+          for try in 1 2 3 4 5; do
+            gh workflow run drive-sync-clock.yml --ref main && exit 0
+            sleep 30
+          done
+          exit 1

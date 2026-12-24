@@ -18,6 +18,13 @@ if (threadFromLink) {
   kind = 'messages';
   history.replaceState(null, '', location.pathname);
 }
+// Shortcuts of the installed app open one section with #open=<section>.
+const readOpen = () => {
+  const section = (location.hash.match(/^#open=(messages|sync)$/) || [])[1];
+  if (section) history.replaceState(null, '', location.pathname);
+  return section;
+};
+kind = readOpen() || kind;
 // The dashboard "forgot password" email links here with #reset=<one-time token>.
 const readReset = () => {
   const token = (location.hash.match(/^#reset=([a-f0-9]{64})$/) || [])[1];
@@ -31,6 +38,12 @@ addEventListener('hashchange', () => {
   if (token) {
     resetToken = token;
     resetPage();
+    return;
+  }
+  const section = readOpen();
+  if (section) {
+    kind = section;
+    check();
   }
 });
 const labels = {
@@ -172,6 +185,77 @@ function login(error = '') {
 function itemFormFields() {
   return `<label>الاسم بالعربية<input name="title" required maxlength="180" placeholder="اسم المجموعة أو الملف"></label><label class="advanced">الاسم بالإنجليزية<input name="titleEn" maxlength="180" placeholder="English title"></label><label class="wide">الرابط<input name="url" type="url" required placeholder="https://…" dir="ltr"></label><label>التصنيف<input name="category" maxlength="180" placeholder="مثال: مواد عامة" list="category-options"></label><label class="advanced">التصنيف بالإنجليزية<input name="categoryEn" maxlength="180" placeholder="e.g. Core courses"></label><label class="wide advanced">ملاحظة تظهر على البطاقة<textarea name="note" maxlength="600" rows="2"></textarea></label>`;
 }
+// ---------- Install as an app ----------
+// Chrome, Edge and Android hand us an install prompt. Safari, Firefox and iPhone browsers do not, so there the
+// button explains the steps for that device. Nothing is shown inside the installed app itself.
+let installPrompt = null;
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ua = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const installSteps = () => {
+  if (isIOS)
+    return [
+      'دوس على زرار المشاركة في المتصفح (مربع طالع منه سهم).',
+      'اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).',
+      'دوس «إضافة»، وهتلاقي الداشبورد وسط التطبيقات.',
+    ];
+  if (/Android/.test(ua))
+    return [
+      'افتح قايمة المتصفح (⋮).',
+      'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+      'أكّد، وهتلاقي الداشبورد وسط التطبيقات.',
+    ];
+  if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua))
+    return [
+      'من شريط القوايم فوق افتح File (ملف).',
+      'اختار «Add to Dock» (إضافة إلى Dock).',
+      'دوس Add، وهتفتح من الـ Dock زي أي تطبيق.',
+    ];
+  if (/Firefox/.test(ua))
+    return [
+      'Firefox مش بيسطّب المواقع كتطبيقات على كل الأجهزة.',
+      'افتح نفس الصفحة في Chrome أو Edge.',
+      'دوس «ثبّت الداشبورد» من هناك.',
+    ];
+  return [
+    'دوس علامة التثبيت في آخر شريط العنوان.',
+    'لو مش ظاهرة، افتح قايمة المتصفح واختار «تثبيت» (Install).',
+    'أكّد، وهتفتح في شباك لوحدها.',
+  ];
+};
+const installButton = () =>
+  `<button class="admin-pass-open admin-install" type="button" ${installed() ? 'hidden' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>ثبّت الداشبورد</button>`;
+const hideInstall = () => document.querySelectorAll('.admin-install').forEach((b) => (b.hidden = true));
+function installHelp() {
+  document.querySelector('#install-dialog')?.remove();
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<dialog class="admin-dialog" id="install-dialog" aria-labelledby="install-title"><form method="dialog" class="admin-form"><h2 id="install-title">ثبّت الداشبورد على جهازك</h2><ol class="install-steps">${installSteps()
+      .map((step) => `<li>${step}</li>`)
+      .join('')}</ol><button class="button primary">تمام</button></form></dialog>`,
+  );
+  const dialog = document.querySelector('#install-dialog');
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.showModal();
+}
+addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+});
+addEventListener('appinstalled', () => {
+  installPrompt = null;
+  hideInstall();
+  toast('الداشبورد اتثبتت على جهازك.');
+});
+document.addEventListener('click', async (event) => {
+  if (!event.target.closest?.('.admin-install')) return;
+  if (!installPrompt) return installHelp();
+  const prompt = installPrompt;
+  installPrompt = null; // the browser accepts each prompt once
+  await prompt.prompt();
+});
+if ('serviceWorker' in navigator)
+  navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
 function sidebar() {
   return `<aside class="admin-side">${brand}<nav class="admin-nav" aria-label="الأقسام">${Object.entries(
     labels,
@@ -180,7 +264,9 @@ function sidebar() {
       ([k, v]) =>
         `<button data-kind="${k}" class="${kind === k ? 'active' : ''}" ${kind === k ? 'aria-current="page"' : ''}>${v}</button>`,
     )
-    .join('')}</nav><button class="admin-pass-open" type="button" id="password-open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>تغيير كلمة المرور</button></aside>`;
+    .join(
+      '',
+    )}</nav><button class="admin-pass-open" type="button" id="password-open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>تغيير كلمة المرور</button>${installButton()}</aside>`;
 }
 // Change the dashboard password: the current one, then the new one twice. Every other device is signed out.
 const passField = (name, label, auto) =>
@@ -577,7 +663,8 @@ function itemRows(items, extra = () => '') {
 const githubErrors = {
   not_connected: 'زرار التشغيل لسه مش متربط بـ GitHub. اربطه من خانة "ربط GitHub".',
   bad_format: 'ده مش شكل توكن GitHub. التوكن بيبدأ بـ github_pat_',
-  github_401: 'GitHub مش عارف التوكن ده: يا اتنسخ ناقص، يا انتهت صلاحيته، يا اتلغى. اعمل واحد جديد وانسخه من زرار النسخ.',
+  github_401:
+    'GitHub مش عارف التوكن ده: يا اتنسخ ناقص، يا انتهت صلاحيته، يا اتلغى. اعمل واحد جديد وانسخه من زرار النسخ.',
   github_403: 'التوكن مش معاه صلاحية Actions: Read and write. عدّل صلاحياته من GitHub.',
   github_404: 'التوكن مش شايف المستودع capital-science-faculty. اختاره في Repository access.',
   github_422: 'GitHub رفض الطلب. جرّب تاني بعد دقيقة.',
@@ -589,7 +676,7 @@ function githubConnectBox(status) {
     return `<section class="admin-box"><h2>ربط GitHub</h2><p>زرار التشغيل متربط عن طريق إعدادات Render.</p></section>`;
   if (status.dispatchConfigured)
     return `<section class="admin-box"><h2>ربط GitHub</h2><div class="admin-row"><span>متربط ✓<small>توكن ينتهي بـ ••••${esc(status.dispatchLast4 || '')}</small></span><button class="delete" id="github-disconnect">فك الربط</button></div></section>`;
-  return `<section class="admin-box" id="github-connect"><h2>ربط GitHub</h2>${status.dispatchExpired ? '<p class="login-error" role="alert">التوكن القديم انتهت صلاحيته أو اتلغى من GitHub. اعمل واحد جديد بالخطوات دي.</p>' : ''}<p>زرار "تشغيل الآن" والتحديث كل ساعتين محتاجين الربط ده عشان يبدأوا في وقتهم. من غيره GitHub بيشغّل المزامنة على مزاجه، كل 3 لـ 7 ساعات تقريبًا. اربطه مرة واحدة:</p><ol class="admin-steps"><li>افتح <a href="${tokenUrl}" target="_blank" rel="noopener">صفحة إنشاء توكن على GitHub</a>.</li><li>في <b>Repository access</b> اختار <b>Only select repositories</b> وبعدين <b>capital-science-faculty</b>.</li><li>في <b>Permissions</b> اتأكد إن <b>Actions</b> = <b>Read and write</b>.</li><li>دوس <b>Generate token</b> وانسخ التوكن (بيبدأ بـ github_pat_).</li><li>الزقه هنا ودوس ربط.</li></ol><form class="admin-form" id="github-token-form"><label class="wide">توكن GitHub<input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" dir="ltr" required></label><div class="admin-form-actions"><button class="button primary">ربط</button></div></form><p class="admin-muted">التوكن بيتحفظ على السيرفر بس ومبيرجعش للمتصفح، والسيرفر بيتأكد إنه شغال قبل ما يحفظه.</p></section>`;
+  return `<section class="admin-box" id="github-connect"><h2>ربط GitHub</h2>${status.dispatchExpired ? '<p class="login-error" role="alert">التوكن القديم انتهت صلاحيته أو اتلغى من GitHub. المزامنة لسه شغالة لوحدها من غيره.</p>' : ''}<p>الربط ده اختياري: المزامنة بتشتغل لوحدها من غيره. فايدته إن زرار "تشغيل الآن" يبدأ في ساعتها بدل ما يستنى لحد نص ساعة. عشان تربطه:</p><ol class="admin-steps"><li>افتح <a href="${tokenUrl}" target="_blank" rel="noopener">صفحة إنشاء توكن على GitHub</a>.</li><li>في <b>Repository access</b> اختار <b>Only select repositories</b> وبعدين <b>capital-science-faculty</b>.</li><li>في <b>Permissions</b> اتأكد إن <b>Actions</b> = <b>Read and write</b>.</li><li>دوس <b>Generate token</b> وانسخ التوكن (بيبدأ بـ github_pat_).</li><li>الزقه هنا ودوس ربط.</li></ol><form class="admin-form" id="github-token-form"><label class="wide">توكن GitHub<input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" dir="ltr" required></label><div class="admin-form-actions"><button class="button primary">ربط</button></div></form><p class="admin-muted">التوكن بيتحفظ على السيرفر بس ومبيرجعش للمتصفح، والسيرفر بيتأكد إنه شغال قبل ما يحفظه.</p></section>`;
 }
 function wireGithubConnect(status) {
   const form = document.querySelector('#github-token-form');
@@ -743,20 +830,40 @@ async function slidesDashboard() {
   box.querySelector('#slides-config').onsubmit = (e) => {
     e.preventDefault();
     const f = e.target.elements;
-    save({ perStudentDaily: Number(f.perStudentDaily.value), globalDaily: Number(f.globalDaily.value), message: f.message.value });
+    save({
+      perStudentDaily: Number(f.perStudentDaily.value),
+      globalDaily: Number(f.globalDaily.value),
+      message: f.message.value,
+    });
   };
   box.querySelectorAll('[data-family]').forEach((input) => {
     input.onchange = () =>
-      save({ disabled: [...box.querySelectorAll('[data-family]')].filter((x) => !x.checked).map((x) => x.dataset.family) });
+      save({
+        disabled: [...box.querySelectorAll('[data-family]')]
+          .filter((x) => !x.checked)
+          .map((x) => x.dataset.family),
+      });
   });
-  const words = { ok: 'شغال', nokey: 'مفيش مفتاح', busy: 'زحمة', blocked: 'المفتاح مرفوض', gemini: 'الموديل مش بيرد', badjson: 'رد غير مفهوم' };
+  const words = {
+    ok: 'شغال',
+    nokey: 'مفيش مفتاح',
+    busy: 'زحمة',
+    blocked: 'المفتاح مرفوض',
+    gemini: 'الموديل مش بيرد',
+    badjson: 'رد غير مفهوم',
+  };
   box.querySelector('#slides-check').onclick = async (e) => {
     e.target.disabled = true;
     const out = box.querySelector('#slides-check-out');
     out.innerHTML = '<li>بنجرّب…</li>';
     try {
       const { routes } = await req('/api/admin/slides/check', { method: 'POST', body: '{}' });
-      out.innerHTML = routes.map((r) => `<li><b>${esc(r.family)}</b><span dir="ltr">${esc(r.provider)}${r.key ? ` #${esc(r.key)}` : ''} · ${esc(r.model)}</span><span>${esc(words[r.result] || r.result)}</span></li>`).join('');
+      out.innerHTML = routes
+        .map(
+          (r) =>
+            `<li><b>${esc(r.family)}</b><span dir="ltr">${esc(r.provider)}${r.key ? ` #${esc(r.key)}` : ''} · ${esc(r.model)}</span><span>${esc(words[r.result] || r.result)}</span></li>`,
+        )
+        .join('');
     } catch (error) {
       out.innerHTML = `<li role="alert">${esc(error.message)}</li>`;
     }
@@ -993,7 +1100,7 @@ function syncHero(status) {
     title = 'جاهزة',
     detail = status.dispatchConfigured
       ? `التشغيل التلقائي الجاي بعد <b data-until="${esc(status.nextRun || '')}">…</b>`
-      : 'بتشتغل كل 3 لـ 7 ساعات تقريبًا. عشان ترجع كل ساعتين اربط GitHub من تحت';
+      : 'بتشتغل لوحدها كل ساعتين لـ ساعتين ونص تقريبًا';
   if (status.runningSince) {
     state = 'running';
     title = 'شغالة دلوقتي';
@@ -1042,7 +1149,7 @@ async function drawSync() {
       ? `<div class="admin-row"><span>${esc(statusLabels[run.status] || run.status)} · ${run.mode === 'dry-run' ? 'تجربة (من غير حفظ)' : 'حقيقي'}<small>${esc(when(run.finishedAt || run.receivedAt))} · ${esc(triggerLabels[run.trigger] || run.trigger)} · ${run.durationSec ? `${Math.round(run.durationSec / 60)} دقيقة` : ''}${run.commit ? ` · commit ${esc(run.commit.slice(0, 7))}` : run.changed ? ' · فيه تغييرات' : ' · مفيش تغييرات'}</small></span>${run.runUrl ? `<a class="button ghost" href="${esc(run.runUrl)}" target="_blank" rel="noopener">تفاصيل على GitHub</a>` : ''}</div>`
       : '<p class="admin-muted">لسه مفيش أي تشغيل وصل تقريره.</p>'
   }
-  <p class="admin-muted">آخر تحديث ناجح: ${esc(when(status.lastSyncAt))} · التحديث التلقائي الجاي: ${status.dispatchConfigured ? `حوالي ${esc(when(status.nextRun))} (${esc(status.schedule || 'كل ساعتين تقريبًا')}، الموقع بيشغّلها لوحده)` : 'لما GitHub يشغّلها، كل 3 لـ 7 ساعات تقريبًا (الموقع مش متربط بـ GitHub)'}</p>
+  <p class="admin-muted">آخر تحديث ناجح: ${esc(when(status.lastSyncAt))} · التحديث التلقائي الجاي: ${status.dispatchConfigured ? `حوالي ${esc(when(status.nextRun))} (${esc(status.schedule || 'كل ساعتين تقريبًا')}، الموقع بيشغّلها لوحده)` : `حوالي ${esc(when(status.nextRun))}، وممكن تتأخر نص ساعة (GitHub بيشغّلها لوحده)`}</p>
   <section class="stats" aria-label="أرقام آخر تشغيل">${[
     [totals.added, 'اتضاف'],
     [totals.removed, 'اتشال'],
@@ -1098,7 +1205,7 @@ async function drawSync() {
       });
       if (result.queued) {
         toast(
-          `${result.tokenExpired ? 'توكن GitHub انتهت صلاحيته، فالتشغيل هيمشي من غيره. ' : ''}اتسجّل طلب التشغيل ✓ ممكن ياخد كام ساعة لحد ما يبدأ، والنتيجة هتظهر هنا.`,
+          `${result.tokenExpired ? 'توكن GitHub انتهت صلاحيته، فالتشغيل هيمشي من غيره. ' : ''}اتسجّل طلب التشغيل ✓ هيبدأ خلال نص ساعة تقريبًا، والنتيجة هتظهر هنا.`,
         );
         drawSync();
       } else toast('اتبعت طلب التشغيل لـ GitHub. النتيجة هتظهر هنا لما يخلص (حوالي 4 دقايق).');
