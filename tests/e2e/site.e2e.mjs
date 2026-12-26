@@ -115,6 +115,30 @@ await check('search and filters work on groups and on the lecture library', asyn
   await page.waitForTimeout(700);
   assert.notEqual(await page.locator('#drive-tree').innerText(), before);
 });
+await check('the glass drop can be dragged to another page, and a drag back home opens nothing', async () => {
+  const page = await open({ width: 1366 });
+  await page.goto(`${origin}/subjects`);
+  await page.waitForSelector('.nav-drop');
+  await page.waitForTimeout(700);
+  await closeSignup(page);
+  const centre = async (path) => {
+    const box = await page.locator(`.topbar .nav a[href="${path}"]`).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const drag = async (...paths) => {
+    await page.mouse.move(...(await centre(paths[0])));
+    await page.mouse.down();
+    for (const path of paths.slice(1)) await page.mouse.move(...(await centre(path)), { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(900);
+    return new URL(page.url()).pathname;
+  };
+  assert.equal(await drag('/subjects', '/lectures', '/subjects'), '/subjects');
+  assert.equal(await page.locator('.nav.is-held').count(), 0);
+  assert.equal(await drag('/subjects', '/official'), '/official');
+  assert.equal(await page.locator('.topbar .nav [aria-current=page]').getAttribute('href'), '/official');
+  assert.deepEqual(page.problems, []);
+});
 await check('moving between pages keeps the shell and the back button works', async () => {
   const page = await open({ width: 1366 });
   await page.goto(origin);

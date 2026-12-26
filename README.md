@@ -22,7 +22,7 @@ verified profile with a private inbox. An admin dashboard edits the content and 
 - **Admin dashboard**: content editor, user messaging and a Drive-sync tab with run, dry-run and pause. Installs as an app.
 - **Lecture to slides**: a student uploads a lecture and gets finished slides back, for free.
 - **Site health**: students report problems from the footer; the dashboard shows reports, visitor errors, content copies and a backup.
-- **Liquid glass**: the bar, menu and dialogs are glass that stretches, shrinks and catches light as you scroll; it rests for visitors who ask for reduced motion.
+- **Liquid glass**: the bar, menu and dialogs are glass that stretches, shrinks and catches light as you scroll; its drop can be dragged from page to page as on an iPhone; it rests for visitors who ask for reduced motion.
 - **Bilingual**: Arabic and English, light and dark themes, remembered per browser.
 - **Two hosts**: Vercel serves the pages from its CDN and forwards the API to the Render server.
 

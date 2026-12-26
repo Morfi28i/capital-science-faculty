@@ -266,10 +266,7 @@
 .nav-drop {
   display: none;
 }
-@media (min-width: 1141px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .nav {
-    position: relative;
-  }
+@media (prefers-reduced-motion: no-preference) {
   .nav-drop {
     display: block;
     position: absolute;
@@ -295,6 +292,69 @@
   .nav.has-drop a:hover:not([aria-current]) {
     background: none;
     transform: none;
+  }
+  /* The drop can be held and dragged from page to page. */
+  .nav.has-drop {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .nav.has-drop a {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+  .nav.has-drop a[aria-current='page'] {
+    cursor: grab;
+  }
+  .nav.is-held,
+  .nav.is-held a {
+    cursor: grabbing;
+  }
+  .nav.is-held .nav-drop {
+    background:
+      linear-gradient(180deg, light-dark(#ffffffd9, #ffffff29), transparent 58%),
+      light-dark(
+        color-mix(in srgb, var(--mint) 42%, transparent),
+        color-mix(in srgb, var(--primary) 30%, transparent)
+      );
+    box-shadow:
+      inset 0 2px 2px -1px light-dark(#fff, #ffffffd9),
+      inset 0 -2px 3px -1px light-dark(#fff, #ffffff73),
+      inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent),
+      0 12px 24px -10px light-dark(#1d46329e, #000);
+  }
+  /* The page it was lifted from gives its colour to the drop. */
+  .nav.is-held a[aria-current='page'] {
+    background: none;
+    box-shadow: none;
+    color: light-dark(var(--ink-2), var(--ink));
+  }
+  .nav.is-held a.under {
+    color: var(--ink);
+    transform: scale(1.1);
+  }
+}
+@media (min-width: 1141px) and (prefers-reduced-motion: no-preference) {
+  .nav {
+    position: relative;
+  }
+  .changing-page .nav.is-held a[aria-current='page'] {
+    view-transition-name: none;
+  }
+  .changing-page .nav.is-held .nav-drop {
+    view-transition-name: nav-drop;
+  }
+}
+@media (max-width: 1140px) and (prefers-reduced-motion: no-preference) {
+  .nav-drop {
+    right: 10px;
+    bottom: auto;
+    left: 10px;
+    border-radius: var(--radius-sm);
+  }
+  /* A row is wide, so growing it would push the word to the edge. */
+  .nav.is-held a.under {
+    transform: scale(1.02);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

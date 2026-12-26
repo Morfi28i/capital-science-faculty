@@ -3,10 +3,11 @@
 //   pull    the whole bar stretches with the scroll and shrinks on the way down, as on an iPhone, and the strip
 //           under it is dragged along a moment later
 //   press   the bar gives under a finger, then wobbles back
-//   drop    a drop of clear glass runs between the menu links and stretches while it moves
+//   drop    a drop of clear glass runs between the menu links and stretches while it moves; it can also be held and
+//           dragged from page to page, and the page under it opens when it is let go
 // One frame loop serves all of them, and it stops as soon as everything is at rest.
 const calm = matchMedia('(prefers-reduced-motion: reduce)'),
-  wide = matchMedia('(min-width: 1141px) and (pointer: fine)');
+  wide = matchMedia('(min-width: 1141px)');
 const spring = (stiffness, damping) => ({ x: 0, v: 0, to: 0, stiffness, damping });
 const light = { x: spring(90, 19), glow: spring(60, 15) },
   // Below zero the page is being pulled down, above zero it runs up.
@@ -15,8 +16,9 @@ const light = { x: spring(90, 19), glow: spring(60, 15) },
   small = spring(170, 19),
   squash = spring(300, 12),
   // The edge in front is quick and the one behind is lazy: that is what stretches the drop.
-  drop = { left: spring(420, 34), right: spring(420, 34), element: null, shown: false };
-const springs = [light.x, light.glow, stretch, tail, small, squash, drop.left, drop.right];
+  // The links stand in a row on a wide screen and in a column on a phone, so the drop has a start and an end.
+  drop = { start: spring(420, 34), end: spring(420, 34), lift: spring(320, 17), element: null, shown: false };
+const springs = [light.x, light.glow, stretch, tail, small, squash, drop.start, drop.end, drop.lift];
 
 let surfaces = [],
   nav = null,
@@ -89,10 +91,18 @@ function draw(now) {
     : 0;
   if (strip) pullShape(strip, stripHeight, tail.x, 1 - small.x * 0.04, lower, 0.1);
   if (drop.element) {
-    const width = Math.max(drop.right.x - drop.left.x, 8),
-      speed = Math.min(Math.abs(drop.left.v + drop.right.v) / 2400, 1);
-    drop.element.style.width = `${width.toFixed(1)}px`;
-    drop.element.style.transform = `translateX(${drop.left.x.toFixed(1)}px) scaleY(${(1 - speed * 0.26).toFixed(3)})`;
+    const size = Math.max(drop.end.x - drop.start.x, 8),
+      speed = Math.min(Math.abs(drop.start.v + drop.end.v) / 2400, 1),
+      lift = 1 + drop.lift.x * 0.2,
+      across = lift * (1 - speed * 0.26),
+      row = wide.matches,
+      style = drop.element.style;
+    style.width = row ? `${size.toFixed(1)}px` : '';
+    style.height = row ? '' : `${size.toFixed(1)}px`;
+    // A lifted drop is a lens a little larger than its link; along a column it only grows a touch.
+    style.transform = row
+      ? `translateX(${drop.start.x.toFixed(1)}px) scale(${(1 + drop.lift.x * 0.1).toFixed(3)}, ${across.toFixed(3)})`
+      : `translateY(${drop.start.x.toFixed(1)}px) scale(${(1 + drop.lift.x * 0.03 - speed * 0.08).toFixed(3)}, ${(1 + drop.lift.x * 0.1).toFixed(3)})`;
   }
   frame = still ? 0 : requestAnimationFrame(draw);
 }
@@ -102,23 +112,15 @@ function wake() {
   frame = requestAnimationFrame(draw);
 }
 
-function moveDrop(link) {
-  if (!drop.element) return;
-  const target = link || nav.querySelector('[aria-current="page"]');
-  // With nowhere to go home to, it dries up where it is.
-  drop.element.classList.toggle('on', Boolean(target && wide.matches));
-  if (!target) {
-    drop.shown = false;
-    return;
-  }
-  const left = target.offsetLeft,
-    right = left + target.offsetWidth,
-    forward = left > drop.left.x;
-  [drop.left, drop.right].forEach((part, i) => {
-    const front = forward === Boolean(i);
-    part.stiffness = front ? 460 : 190;
-    part.damping = front ? 32 : 21;
-    part.to = i ? right : left;
+const edges = (link) =>
+  wide.matches
+    ? [link.offsetLeft, link.offsetLeft + link.offsetWidth]
+    : [link.offsetTop, link.offsetTop + link.offsetHeight];
+function sendDrop(start, end, quick, lazy) {
+  const forward = start + end > drop.start.x + drop.end.x;
+  [drop.start, drop.end].forEach((part, i) => {
+    [part.stiffness, part.damping] = forward === Boolean(i) ? quick : lazy;
+    part.to = i ? end : start;
     if (!drop.shown) {
       part.x = part.to;
       part.v = 0;
@@ -126,6 +128,85 @@ function moveDrop(link) {
   });
   drop.shown = true;
   wake();
+}
+function moveDrop(link) {
+  if (!drop.element || hold?.moving) return;
+  const target = link || nav.querySelector('[aria-current="page"]');
+  // With nowhere to go home to, it dries up where it is.
+  drop.element.classList.toggle('on', Boolean(target));
+  if (target) sendDrop(...edges(target), [460, 32], [190, 21]);
+  else drop.shown = false;
+}
+
+// Holding the drop, as on the tab bar of an iPhone: press, drag along the pages, let go on the one to open.
+let hold = null,
+  letGoAt = -Infinity;
+function dragStart(event) {
+  if (hold || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!event.target.closest('a')) return;
+  hold = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false, link: null };
+}
+function dragMove(event) {
+  if (event.pointerId !== hold?.id) return;
+  const row = wide.matches,
+    along = row ? event.clientX - hold.x : event.clientY - hold.y;
+  if (!hold.moving) {
+    // A hand that shakes a little is still a click.
+    if (Math.abs(along) < 7) return;
+    hold.moving = true;
+    hold.links = [...nav.querySelectorAll('a')].map((link) => ({ link, edges: edges(link) }));
+    nav.setPointerCapture(event.pointerId);
+    nav.classList.add('is-held');
+    drop.element.classList.add('on');
+    drop.lift.to = 1;
+  }
+  const box = nav.getBoundingClientRect(),
+    // The bar may be shrunk at this moment, so the finger is measured in the menu's own pixels.
+    at = row
+      ? ((event.clientX - box.left) * nav.offsetWidth) / box.width
+      : ((event.clientY - box.top) * nav.offsetHeight) / box.height,
+    middle = ({ edges: [start, end] }) => (start + end) / 2,
+    near = hold.links.reduce((best, item) =>
+      Math.abs(middle(item) - at) < Math.abs(middle(best) - at) ? item : best,
+    ),
+    middles = hold.links.map(middle),
+    first = Math.min(...middles),
+    last = Math.max(...middles),
+    inside = Math.max(first, Math.min(last, at)),
+    // Past the last page it follows less and less, like a rubber band.
+    past = at - inside,
+    centre = inside + past / (1 + Math.abs(past) / 26),
+    half = (near.edges[1] - near.edges[0]) / 2;
+  if (hold.link !== near.link) {
+    hold.link?.classList.remove('under');
+    near.link.classList.add('under');
+    hold.link = near.link;
+  }
+  sendDrop(centre - half, centre + half, [900, 48], [330, 29]);
+}
+function dragEnd(event) {
+  if (event.pointerId !== hold?.id) return;
+  const { moving, link } = hold;
+  hold = null;
+  if (!moving) return;
+  letGoAt = event.timeStamp;
+  drop.lift.to = 0;
+  link.classList.remove('under');
+  const stays = event.type === 'pointercancel' || link.getAttribute('aria-current') === 'page';
+  if (stays) {
+    nav.classList.remove('is-held');
+    moveDrop();
+    return;
+  }
+  // The menu keeps its held look until the new page replaces it, so the old page is not marked again on the way.
+  moveDrop(link);
+  link.click();
+}
+// The browser may add a click of its own after a drag; only the page under the drop should open.
+function dragClick(event) {
+  if (!event.isTrusted || event.timeStamp - letGoAt > 80) return;
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 const onScroll = () => {
@@ -178,6 +259,8 @@ export function moveGlass() {
   strip = bar && document.querySelector('.dhikr-wrap > .dhikr');
   if (scrolled < 90) wantsSmall = false;
   nav = document.querySelector('.topbar .nav');
+  hold = null;
+  drop.lift.to = 0;
   drop.element = null;
   if (nav) {
     drop.element = nav.querySelector('.nav-drop') || document.createElement('span');
@@ -188,6 +271,12 @@ export function moveGlass() {
     // On a phone the links of the open menu follow each other in.
     nav.querySelectorAll('a').forEach((link, i) => link.style.setProperty('--i', i));
     const current = nav;
+    current.onpointerdown = dragStart;
+    current.onpointermove = dragMove;
+    current.onpointerup = dragEnd;
+    current.onpointercancel = dragEnd;
+    current.ondragstart = () => false;
+    current.addEventListener('click', dragClick, true);
     current.onpointerover = (event) => moveDrop(event.target.closest('a'));
     current.onpointerleave = () => moveDrop(current.querySelector('a:focus-visible'));
     current.onfocusin = (event) => moveDrop(event.target.closest('a'));
@@ -212,6 +301,8 @@ export function moveGlass() {
     });
     // The links change width with the window and once the font arrives.
     addEventListener('resize', () => nav && moveDrop(), { passive: true });
+    // From a row to a column there is nothing to run along: it starts fresh.
+    wide.addEventListener('change', () => (drop.shown = false));
     document.fonts?.ready.then(() => nav && moveDrop(nav.querySelector('a:hover')));
   }
   wake();
