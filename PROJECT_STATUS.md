@@ -3,11 +3,11 @@
 > Rules: [AGENTS.md](AGENTS.md). Sorted P0, P1, P2. Version 2.0.0, 2026-12-26. Live: <https://capital-science-faculty.vercel.app>
 
 ## 1. In progress
-- [ ] **T-20 (P0) Release v2.0.0.** *Release engineer.* Built and tested locally, waiting for Morfi's yes. After the push: `npm run build && npm run verify -- --live`, then one Google sign-in and one email sign-up on the real domain. Undo: revert the commit and push.
+- [ ] **T-20 (P0) Finish v2.0.0.** *Release engineer.* Live since 2026-12-26 (`f6a0e3e`): all pages opened on the real domain. Left: push the fix in `.github/workflows/checks.yml` (the first GitHub check stopped before running because pnpm was not installed yet).
 
 ## 2. Up next
 ### P0
-- [ ] **T-21 Check Google sign-in under the page policy.** *Security engineer.* `vercel.json`, `public/firebase-auth.js`. Only possible on the real domain.
+- [ ] **T-21 Check Google sign-in under the page policy.** *Security engineer.* `vercel.json`, `public/firebase-auth.js`. The window opens on the real domain; one real sign-in is left for Morfi.
 
 ### P1
 - [ ] **T-22 Bring the lecture page to 90.** *Web performance engineer.* `public/site/library.js`, `public/site/onboarding.js`. Ideas: split the library file by year; let the welcome screen wait on this page.

@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # pnpm is installed in the next step, so there is nothing to cache yet.
+          package-manager-cache: false
       - run: npm install --global pnpm@11.19.0 --ignore-scripts
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: npm run lint
