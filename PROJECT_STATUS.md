@@ -13,7 +13,6 @@
 - [ ] **T-22 Bring the lecture page to 90.** *Web performance engineer.* `public/site/library.js`, `public/site/onboarding.js`. Ideas: split the library file by year; let the welcome screen wait on this page.
 - [ ] **T-23 Serve the fonts from the site.** *Front-end engineer.* `public/index.html`, `styles/01-base.css`. Removes about one second of waiting on slow networks. Needs Morfi's yes to download the font files.
 - [ ] **T-24 Try the site on Safari, Firefox and a real iPhone and Android.** *QA engineer.*
-- [ ] **T-25 Fix the developer's WhatsApp number if it is old.** *Content editor.* `public/site/home.js`. Morfi decides which number is right.
 
 ### P2
 - [ ] **T-26 Full security audit with many agents.** *Security lead.* Costs money, so only if Morfi asks.
@@ -28,6 +27,7 @@
 - [x] **T-06 Titles, descriptions, share picture, sitemap, robots.** `server/pages.js`
 - [x] **T-07 Checks:** 18 Node tests, 24 Python tests, 12 site checks and 6 account checks in a real browser.
 - [x] **T-08 Liquid glass on the floating layer.** `styles/17-glass.css`, `public/glass.js`. Readable over pure black and white, off for reduced transparency and weak devices. Speed scores were not measured again after it.
+- [x] **T-25 Developer's WhatsApp number corrected** (confirmed by Morfi). `public/site/home.js`
 
 ## 4. Who it is for
 | Person | Needs | Main path |
