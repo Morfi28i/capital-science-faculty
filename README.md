@@ -35,7 +35,7 @@ verified profile with a private inbox. An admin dashboard edits the content and 
 
 ## Built with
 
-- Node.js HTTP server (`server.js`), no framework
+- Node.js HTTP server (`server.js` + `server/`), no framework; plain JavaScript modules in the browser, bundled by esbuild (`build.js`)
 - Firebase Authentication + Firestore (server-side access only)
 - GitHub Actions with OIDC for the Drive sync
 - Vercel (pages) + Render (API)
@@ -53,15 +53,15 @@ pnpm install --frozen-lockfile --ignore-scripts
 ADMIN_PASSWORD='use-a-long-unique-secret' npm start
 ```
 
-Open `http://localhost:3000`. Firebase Email Link sends verification links. Optional owner notifications use `RESEND_API_KEY` and `RESEND_FROM`; see `.env.example`. Never commit real secrets.
+Open `http://localhost:3000`. `npm run build` writes the live site to `dist/`; `SITE_DIR=dist npm start` serves it. `npm test`, `npm run lint` and `npm run verify` are the checks before a release. Start with [SHORTCUTS.md](SHORTCUTS.md) to find code and [PROJECT_STATUS.md](PROJECT_STATUS.md) for open work. Firebase Email Link sends verification links. Optional owner notifications use `RESEND_API_KEY` and `RESEND_FROM`; see `.env.example`. Never commit real secrets.
 
 ### Routes
 
-`/`, `/subjects`, `/lectures`, `/advising`, `/official`, `/developer`, `/profile`, `/admin`.
+`/`, `/subjects`, `/lectures`, `/slides`, `/advising`, `/official`, `/developer`, `/profile`, `/admin`.
 
 ### Optional Firebase App Hosting
 
-Render remains the active public deployment. Firebase App Hosting configuration is optional and is only needed if the owner chooses to move hosts; doing so requires billing configuration. The project is prepared for Firebase App Hosting (`apphosting.yaml`). App Hosting serves the existing Node application and static site together; the Admin SDK uses Google Application Default Credentials, and site edits and verified account data persist in Firestore. No Render service-account key is needed. The build creates `public/firebase-config.json` from App Hosting's `FIREBASE_WEBAPP_CONFIG`; it is a public browser config, is ignored by Git, and must never contain private keys.
+Render remains the active public deployment. Firebase App Hosting configuration is optional and is only needed if the owner chooses to move hosts; doing so requires billing configuration. The project is prepared for Firebase App Hosting (`apphosting.yaml`). App Hosting serves the existing Node application and static site together; the Admin SDK uses Google Application Default Credentials, and site edits and verified account data persist in Firestore. No Render service-account key is needed. The build creates `dist/firebase-config.json` from App Hosting's `FIREBASE_WEBAPP_CONFIG`; it is a public browser config, is ignored by Git, and must never contain private keys.
 
 To use App Hosting, enable the Firebase **Blaze** billing plan, connect this GitHub repository and its `main` branch under Firebase App Hosting, and choose `europe-west4` for the backend. Add the secrets `capital-science-admin-password` and `capital-science-resend-api-key` in Google Secret Manager before the first rollout; App Hosting needs access to both secrets. Then deploy and test the `*.hosted.app` URL. App Hosting requires a billing account; it has included usage limits, but usage beyond them can be billed. Firebase's own documentation recommends a Cloud Run spend cap and budget alerts. Keep Render running until the Firebase URL, account flow, and admin CRUD have been verified; only then switch the public domain.
 

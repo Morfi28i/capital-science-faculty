@@ -1,0 +1,12 @@
+dist
+node_modules
+outputs
+work
+uploads
+.claude
+.vercel
+data
+public/vendor
+pnpm-lock.yaml
+*.md
+.github

@@ -14,3 +14,4 @@ sync-payload.json
 drive-catalog.candidate.json
 .vercel
 .env*
+dist/

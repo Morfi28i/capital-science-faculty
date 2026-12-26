@@ -1,0 +1,228 @@
+/* ---------- Onboarding ---------- */
+.onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) 1.2fr;
+  background: var(--paper);
+  animation: fade-in 0.45s var(--ease);
+}
+.onboarding.out {
+  animation: fade-out 0.5s var(--ease) forwards;
+}
+.onboard-left {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px;
+  background:
+    radial-gradient(circle at 80% 10%, color-mix(in oklab, var(--gold) 25%, transparent), transparent 40%),
+    #183c2b;
+  color: #f2efe4;
+  --primary: #f2efe4;
+  --primary-ink: #183c2b;
+  --mint: #8fd1a6;
+}
+.onboard-left .brand-text,
+.onboard-left .brand-text small {
+  color: inherit;
+}
+.onboard-left .brand-logo-bg {
+  fill: #ffffff1a;
+}
+.onboard-left .brand-logo-c {
+  stroke: #f2efe4;
+}
+.onboard-decoration {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+.atom.small {
+  width: min(280px, 70%);
+}
+.atom.small .atom-ring {
+  stroke: #f2efe433;
+}
+.onboard-decoration p {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.5;
+}
+.onboard-foot {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+  direction: ltr;
+}
+.onboard-main {
+  position: relative;
+  overflow-y: auto;
+  display: grid;
+  align-items: center;
+  padding: 72px clamp(20px, 6vw, 88px) 40px;
+}
+.onboard-close {
+  position: absolute;
+  top: 20px;
+  inset-inline-end: 20px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  z-index: 2;
+}
+.onboard-close:hover {
+  border-color: var(--primary);
+}
+.onboard-step {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 540px;
+  justify-self: center;
+  transition:
+    opacity 0.22s,
+    transform 0.22s;
+}
+.onboard-step > .button {
+  justify-self: start;
+}
+.onboard-step h1 {
+  font-size: clamp(32px, 4.6vw, 54px);
+  font-weight: 700;
+}
+.onboard-step h1 em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: var(--primary);
+}
+.onboard-step > p {
+  color: var(--muted);
+  font-size: 16px;
+}
+.step-leave {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.step-enter {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.step-enter.step-ready {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.45s;
+}
+.skip-link {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line-strong);
+}
+.skip-link:hover {
+  color: var(--primary);
+  text-decoration-color: currentColor;
+}
+.auth-choice-grid {
+  display: grid;
+  gap: 10px;
+}
+.auth-choice {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: start;
+  transition:
+    border-color 0.2s,
+    transform 0.2s var(--ease),
+    box-shadow 0.2s;
+}
+.auth-choice:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.auth-choice:disabled {
+  opacity: 0.55;
+}
+.auth-choice > span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+}
+.auth-choice b {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.auth-choice small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#phone-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+#phone-code-area {
+  display: grid;
+  gap: 12px;
+}
+.avatar-preview-wrap {
+  display: grid;
+  place-items: center;
+}
+.avatar-preview {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--primary);
+  background: var(--primary-soft);
+}
+.signup-success {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.signup-success p {
+  color: var(--muted);
+}
+.success-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 34px;
+  animation: pop 0.6s var(--ease);
+}

@@ -1,8 +1,11 @@
+import { refreshGlass } from '/glass.js';
+
 // Shared by the site and the dashboard: the moving background, the reading progress bar and the
 // pointer effects (card glow and tilt, leaning buttons, cursor light, click sparks).
 // A decorative layer behind every page: drifting colour glows, floating science symbols and a reading
 // progress bar. It is added once to <body>, so page changes do not restart it.
 export function startMotion() {
+  refreshGlass();
   if (document.querySelector('.ambient')) return;
   const glyphs = ['π', 'Σ', 'Δ', 'λ', '∫', 'H₂O', 'e⁻', 'Ω', '√x', 'C₆H₆', 'ƒ(x)', '∞'];
   document.body.insertAdjacentHTML(

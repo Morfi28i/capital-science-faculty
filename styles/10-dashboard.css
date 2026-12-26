@@ -1,0 +1,582 @@
+/* ---------- Dashboard motion ---------- */
+.admin-side {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* A slow colour wash runs down the sidebar behind the menu. */
+.admin-side::before {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    color-mix(in oklab, var(--primary) 10%, transparent),
+    transparent 30%,
+    color-mix(in oklab, var(--gold) 10%, transparent) 55%,
+    transparent 80%
+  );
+  pointer-events: none;
+}
+.admin-nav button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    translate 0.25s var(--ease),
+    padding 0.25s var(--ease);
+}
+.admin-nav button::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  transform: scaleY(0);
+  transition: transform 0.3s var(--ease);
+}
+.admin-nav button:hover {
+  padding-inline-start: 20px;
+}
+.admin-nav button:hover::before,
+.admin-nav button.active::before {
+  transform: scaleY(1);
+}
+.admin-box,
+.admin-row,
+.thread-row,
+.stat,
+.login-box {
+  position: relative;
+}
+.login-box {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-side::before {
+    animation: spin 30s linear infinite;
+  }
+  .admin-nav button {
+    animation: slide-in 0.5s var(--ease) both;
+  }
+  .admin-nav button:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .admin-nav button:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .admin-nav button:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .admin-nav button:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .admin-nav button:nth-child(6) {
+    animation-delay: 300ms;
+  }
+  .admin-nav button:nth-child(n + 7) {
+    animation-delay: 360ms;
+  }
+  .admin-head,
+  .admin-main > .admin-box,
+  #sync-body > * {
+    animation: rise 0.6s var(--ease) both;
+  }
+  .admin-main > .admin-box:nth-of-type(2),
+  #sync-body > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .admin-main > .admin-box:nth-of-type(3),
+  #sync-body > :nth-child(n + 3) {
+    animation-delay: 0.24s;
+  }
+  /* List rows cascade in one after another. */
+  .admin-list > *,
+  .thread-list > * {
+    animation: row-in 0.5s var(--ease) both;
+  }
+  .admin-list > :nth-child(1),
+  .thread-list > :nth-child(1) {
+    animation-delay: 0.04s;
+  }
+  .admin-list > :nth-child(2),
+  .thread-list > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .admin-list > :nth-child(3),
+  .thread-list > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .admin-list > :nth-child(4),
+  .thread-list > :nth-child(4) {
+    animation-delay: 0.16s;
+  }
+  .admin-list > :nth-child(5),
+  .thread-list > :nth-child(5) {
+    animation-delay: 0.2s;
+  }
+  .admin-list > :nth-child(6),
+  .thread-list > :nth-child(6) {
+    animation-delay: 0.24s;
+  }
+  .admin-list > :nth-child(n + 7),
+  .thread-list > :nth-child(n + 7) {
+    animation-delay: 0.28s;
+  }
+  /* Chat bubbles pop in from their own side. */
+  .admin-bubble {
+    animation: bubble-in 0.45s var(--ease) both;
+  }
+  .admin-bubble.mine {
+    transform-origin: 100% 100%;
+  }
+  .admin-bubble.theirs {
+    transform-origin: 0 100%;
+  }
+  /* The login card floats, with a colour ring running round its edge. */
+  .login-box {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      conic-gradient(from var(--angle), var(--primary), var(--gold), var(--mint), var(--primary)) border-box;
+    animation:
+      login-in 0.9s var(--ease) both,
+      float 7s ease-in-out infinite 1s,
+      ring-turn 4s linear infinite;
+  }
+  .login-box .brand-logo {
+    animation: spin 12s linear infinite;
+  }
+  .storage-status {
+    animation: rise 0.5s var(--ease) both;
+  }
+}
+/* Hover: rows and boxes get the colour ring, rows also tilt toward the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.admin-row, .thread-row):hover {
+    border-color: transparent;
+    background:
+      radial-gradient(
+          220px circle at var(--mx, 50%) var(--my, 50%),
+          color-mix(in oklab, var(--primary) 14%, transparent),
+          transparent 70%
+        )
+        padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      conic-gradient(from var(--angle), var(--primary), var(--gold), var(--mint), var(--primary)) border-box;
+    animation: ring-turn 3s linear infinite;
+  }
+  .admin-box:hover {
+    background-image: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--primary) 8%, transparent),
+      transparent 70%
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  :is(.admin-row, .thread-row) {
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.3s;
+  }
+  :is(.admin-row, .thread-row):hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+[dir='ltr'] .admin-nav button {
+  animation-name: slide-in-ltr;
+}
+@keyframes slide-in-ltr {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(10px);
+  }
+}
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92) rotateX(12deg);
+  }
+}
+
+/* ---------- Live indicators, dashboard overview, sync status card and chat suggestions ---------- */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 12%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+  white-space: nowrap;
+}
+.live-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2fbf71;
+}
+.live-pill.offline {
+  color: var(--muted);
+  border-color: var(--line);
+}
+.live-pill.offline i {
+  background: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-pill:not(.offline) i {
+    animation: live-dot 1.6s ease-out infinite;
+  }
+}
+@keyframes live-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, #2fbf71 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.conversation-head {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.conversation-head .live-pill {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* Dashboard overview: a total with an orbiting dot, and animated bars per category and link type. */
+.admin-overview {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) 1fr 1fr;
+  gap: 14px;
+}
+.admin-overview:empty {
+  display: none;
+}
+.ov-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.ov-card h3 {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.ov-total {
+  place-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+    var(--surface);
+}
+.ov-total b {
+  font-family: var(--font-display);
+  font-size: 46px;
+  line-height: 1;
+  color: var(--primary);
+}
+.ov-total small {
+  color: var(--muted);
+}
+.ov-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in oklab, var(--primary) 35%, transparent);
+}
+.ov-orb::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+.ov-bar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.ov-bar b {
+  color: var(--primary);
+}
+.ov-bar i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 22%, transparent),
+    color-mix(in oklab, var(--gold) 16%, transparent)
+  );
+  transform-origin: var(--start-edge);
+  transform: scaleX(var(--share));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ov-orb {
+    animation: spin 9s linear infinite;
+  }
+  .ov-bar i {
+    animation: bar-grow 1s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms + 0.2s);
+  }
+  .ov-card {
+    animation: rise 0.6s var(--ease) both;
+  }
+  .ov-card:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .ov-card:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 860px) {
+  .admin-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sync status card: an orb whose rings spin while a run is going, with a ring that fills toward the
+   next automatic run. */
+.sync-hero {
+  --state: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 12% 50%, color-mix(in oklab, var(--state) 18%, transparent), transparent 55%),
+    var(--surface);
+  border: 1px solid color-mix(in oklab, var(--state) 40%, var(--line));
+  box-shadow: var(--shadow);
+}
+.sync-hero > div:nth-child(2) {
+  flex: 1;
+}
+.sync-hero h2 {
+  font-size: 24px;
+  color: var(--state);
+}
+.sync-hero p b {
+  font-family: var(--font-display);
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--ink);
+}
+.sync-running {
+  --state: #2fbf71;
+}
+.sync-queued {
+  --state: var(--gold);
+}
+.sync-paused {
+  --state: var(--muted);
+}
+.sync-failed {
+  --state: var(--danger, #d9534f);
+}
+.sync-orb {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+}
+.sync-orb span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--state);
+  opacity: 0.8;
+}
+.sync-orb span:nth-child(2) {
+  inset: 12px;
+  border-top-color: transparent;
+  border-right-color: var(--gold);
+}
+.sync-orb span:nth-child(3) {
+  inset: 24px;
+  border-top-color: transparent;
+  border-bottom-color: var(--mint);
+}
+/* The inner disc fills like a clock toward the next automatic run. */
+.sync-orb i {
+  --p: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--state) calc(var(--p) * 360deg),
+    color-mix(in oklab, var(--state) 15%, transparent) 0
+  );
+  box-shadow: 0 0 18px color-mix(in oklab, var(--state) 45%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sync-orb span {
+    animation: spin 6s linear infinite;
+  }
+  .sync-orb span:nth-child(2) {
+    animation-duration: 4s;
+    animation-direction: reverse;
+  }
+  .sync-orb span:nth-child(3) {
+    animation-duration: 3s;
+  }
+  .sync-running .sync-orb span {
+    animation-duration: 0.9s;
+  }
+  .sync-running .sync-orb span:nth-child(2) {
+    animation-duration: 0.7s;
+  }
+  .sync-running .sync-orb span:nth-child(3) {
+    animation-duration: 0.5s;
+  }
+  .sync-running .sync-orb i,
+  .sync-queued .sync-orb i {
+    animation: breathe 1.4s ease-in-out infinite;
+  }
+  .sync-paused .sync-orb span {
+    animation-play-state: paused;
+  }
+  .sync-hero {
+    animation: rise 0.6s var(--ease) both;
+  }
+}
+@media (max-width: 640px) {
+  .sync-hero {
+    flex-wrap: wrap;
+  }
+}
+
+/* Chat suggestions above the message box. */
+.chat-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+.chat-suggest[hidden] {
+  display: none;
+}
+.chat-suggest-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.chat-suggest-label .ico {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+}
+.suggest-chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--line));
+  background: color-mix(in oklab, var(--primary) 8%, var(--surface));
+  color: var(--ink-2);
+  font-size: 13px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.suggest-chip:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suggest-chip {
+    animation: chip-in 0.5s var(--ease) both;
+    animation-delay: calc(var(--i) * 80ms);
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+}
+
+/* A new message waiting: a pulsing dot on the profile button. */
+.avatar-mini {
+  position: relative;
+}
+.avatar-mini.has-news::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-mini.has-news::after {
+    animation: dot-pulse 1.4s ease-out infinite;
+  }
+}

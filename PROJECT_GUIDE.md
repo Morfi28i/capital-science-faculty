@@ -30,15 +30,15 @@ Do not commit `.env`, Resend keys, Google credentials, SMS provider credentials,
 | `/profile` | Verified profile, edit/logout, and private inbox |
 | `/admin` | Admin sign-in and content editor |
 
-The global banner and footer navigation are rendered from `public/app.js`. Language, theme and the current local profile are stored in the browser. The registration welcome screen allows continuing as a guest; guests should not have a persistent profile cookie.
+The global banner and footer navigation are rendered from `public/site/shell.js`. Language, theme and the current local profile are stored in the browser. The registration welcome screen allows continuing as a guest; guests should not have a persistent profile cookie.
 
 ## Source files and data
 
-- `server.js`: static files, site/Firebase APIs, verified profile and inbox endpoints, admin session, content CRUD and user messaging.
+- `server.js`: static pages and the order of the API route groups. Each group is its own file in `server/` (public, student, sync, Gmail, reports, admin); `server/slides/` is the lecture-to-slides agent.
 - `public/firebase-auth.js`: Firebase email/password verification, Google sign-in, phone SMS/Recaptcha, and verified profile API calls.
 - `firestore.rules` / `firebase.json`: deny direct browser access; profiles are read/written through the server after Firebase token verification.
-- `public/index.html`, `public/app.js`, `public/style.css`: student site and onboarding/profile interactions.
-- `public/admin.html`, `public/admin.js`: current admin interface.
+- `public/index.html`, `public/app.js` + `public/site/`, `styles/`: student site. The style files join in name order into one `/style.css`.
+- `public/admin.html`, `public/admin.js` + `public/dash/`: dashboard. `public/slides.js` + `public/squeeze/`: the slides page.
 - `data/site.json`: subject groups, lecture root links, advising groups, official links, coordinator contacts.
 - `data/drive-catalog.json`: flattened Google Drive folders/files. Each row has `id` and `parentId` (the containing folder), which the lecture browser uses to build the tree; `note` keeps the readable parent path with `›`. A year root has `note: "المجلد الرئيسي"`.
 - `scripts/update-drive-catalog.py`: re-crawls every year root's public Drive folders (following shortcuts) and rewrites the catalog. The three year roots, their order and their names are fixed in `YEAR_ROOTS` inside the script (ماتيريال 2024/2025, ماتيريال 2025/2026, ماتيريال 2026/2027); everything below them takes its current name from Drive. The server always shows the catalog's root names, so an old title in Firestore `site/content.lectures` cannot override them. Run `python3 scripts/update-drive-catalog.py` after material is added on Drive, review the printed counts, then commit.
@@ -46,7 +46,7 @@ The global banner and footer navigation are rendered from `public/app.js`. Langu
 - `.env.example`: environment variable names; never put actual credentials there.
 - `render.yaml`: Render service declaration.
 - `apphosting.yaml`: Firebase App Hosting runtime, scale-to-zero configuration and Secret Manager references.
-- `build-firebase-config.js`: writes the public Firebase Web SDK config during build from App Hosting's `FIREBASE_WEBAPP_CONFIG`; generated output is ignored by Git.
+- `build.js`: writes the live site into `dist/` (bundled code and styles, one HTML file per page from `server/pages.js`, public Firebase settings, first-visit data copies). `dist/` is ignored by Git.
 
 ### Drive sync automation
 

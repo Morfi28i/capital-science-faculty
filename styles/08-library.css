@@ -1,0 +1,333 @@
+/* ---------- File types: each kind of file has its own colour, icon shape, label and motion ---------- */
+.type-card {
+  --tc: var(--primary);
+  --ts: color-mix(in oklab, var(--tc) 13%, var(--surface));
+}
+.type-pdf {
+  --tc: light-dark(#c8392f, #f0786d);
+}
+.type-video {
+  --tc: light-dark(#6a3fd1, #a98bf5);
+}
+.type-slides {
+  --tc: light-dark(#d4661b, #f3a062);
+}
+.type-doc {
+  --tc: light-dark(#2f63c8, #86a9f0);
+}
+.type-image {
+  --tc: light-dark(#0f8a6a, #5fd0ae);
+}
+.type-audio {
+  --tc: light-dark(#c2337a, #f07fb5);
+}
+.type-code {
+  --tc: light-dark(#4a5568, #b4bfd0);
+}
+.type-file {
+  --tc: light-dark(#6b6f76, #a9adb5);
+}
+.type-translation {
+  --tc: light-dark(#3d47c9, #97a0f7);
+}
+.type-mindmap {
+  --tc: light-dark(#1d8a3c, #6fd68b);
+}
+.type-deck {
+  --tc: light-dark(#b8860b, #f0c35a);
+}
+.type-keypoints {
+  --tc: light-dark(#c4421a, #f69a72);
+}
+.type-summary {
+  --tc: light-dark(#0c7c8c, #5ccbd9);
+}
+
+.type-card::before {
+  background: var(--tc);
+}
+.type-card::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tc), color-mix(in oklab, var(--tc) 0%, transparent));
+  opacity: 0.85;
+}
+.type-card:hover {
+  border-color: color-mix(in oklab, var(--tc) 45%, var(--line));
+  box-shadow:
+    var(--shadow),
+    0 14px 30px -18px color-mix(in oklab, var(--tc) 70%, transparent);
+}
+.type-card .card-icon {
+  position: relative;
+  background: var(--ts);
+  color: var(--tc);
+  transition:
+    transform 0.35s var(--ease),
+    border-radius 0.35s var(--ease);
+}
+.type-card .card-link {
+  color: var(--tc);
+}
+.type-badge {
+  margin-inline-end: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tc);
+  background: var(--ts);
+  border: 1px solid color-mix(in oklab, var(--tc) 30%, transparent);
+  white-space: nowrap;
+}
+
+/* Icon shapes: a folded page for PDFs, a circle for videos, a screen for slides, and so on. */
+.type-pdf .card-icon,
+.type-doc .card-icon,
+.type-summary .card-icon {
+  border-radius: 6px;
+  clip-path: polygon(0 0, 72% 0, 100% 28%, 100% 100%, 0 100%);
+}
+.type-pdf .card-icon::after,
+.type-doc .card-icon::after,
+.type-summary .card-icon::after {
+  content: '';
+  position: absolute;
+  /* Physical sides on purpose: the clip-path cuts the top-right corner in both directions. */
+  top: 0;
+  right: 0;
+  width: 28%;
+  height: 28%;
+  background: color-mix(in oklab, var(--tc) 35%, var(--surface));
+  border-bottom-left-radius: 4px;
+}
+.type-video .card-icon,
+.type-mindmap .card-icon {
+  border-radius: 50%;
+}
+.type-slides .card-icon,
+.type-deck .card-icon {
+  width: 46px;
+  border-radius: 8px;
+}
+.type-deck .card-icon {
+  box-shadow:
+    4px -4px 0 -1px color-mix(in oklab, var(--tc) 22%, var(--surface)),
+    8px -8px 0 -2px color-mix(in oklab, var(--tc) 12%, var(--surface));
+}
+.type-image .card-icon {
+  border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  width: 42px;
+}
+.type-audio .card-icon {
+  width: 50px;
+  border-radius: 999px;
+}
+.type-code .card-icon {
+  border-radius: 4px;
+  clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+}
+.type-translation .card-icon {
+  border-radius: 50% 50% 50% 6px;
+}
+.type-keypoints .card-icon {
+  border-radius: 30%;
+  transform: rotate(-6deg);
+}
+.type-file .card-icon {
+  border-radius: 11px;
+}
+/* The mind-map ring and the video ring sit around the round icons. */
+.type-mindmap .card-icon::after,
+.type-video .card-icon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in oklab, var(--tc) 55%, transparent);
+  opacity: 0.7;
+}
+.type-video .card-icon::after {
+  border-style: solid;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .type-pdf:hover .card-icon,
+  .type-doc:hover .card-icon,
+  .type-summary:hover .card-icon {
+    transform: perspective(200px) rotateY(-24deg) translateY(-1px);
+  }
+  .type-video:hover .card-icon::after {
+    animation: type-ring 1.3s var(--ease) infinite;
+  }
+  .type-mindmap:hover .card-icon::after {
+    animation: type-spin 6s linear infinite;
+  }
+  .type-slides:hover .card-icon,
+  .type-deck:hover .card-icon {
+    transform: translateY(-3px) scale(1.05);
+  }
+  .type-image:hover .card-icon {
+    transform: rotate(30deg);
+  }
+  .type-audio:hover .card-icon .ico {
+    animation: type-wave 0.8s ease-in-out infinite alternate;
+  }
+  .type-code:hover .card-icon {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .type-translation:hover .card-icon {
+    animation: type-bob 0.7s var(--ease);
+  }
+  .type-keypoints:hover .card-icon {
+    transform: rotate(8deg) scale(1.08);
+  }
+  .type-card:hover .type-badge {
+    background: var(--tc);
+    color: var(--surface);
+  }
+  .type-badge {
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+}
+@keyframes type-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes type-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes type-wave {
+  to {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes type-bob {
+  40% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(3deg);
+  }
+}
+
+/* The library's file-type panel: a bar showing the mix of types, then one filter per type. */
+.type-panel {
+  margin: 4px 0 22px;
+  display: grid;
+  gap: 14px;
+}
+.type-mix {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.type-mix span {
+  flex: var(--share) 1 0;
+  min-width: 4px;
+  background: var(--tc);
+  transform-origin: var(--start-edge);
+}
+.type-mix span + span {
+  border-inline-start: 2px solid var(--surface);
+}
+.can-animate .type-panel.visible .type-mix span {
+  animation: type-grow 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes type-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.type-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.type-filter[data-type='all'] {
+  --tc: var(--primary);
+}
+.type-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease);
+}
+.type-filter .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--tc);
+}
+.type-filter b {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tc) 14%, var(--surface));
+  color: var(--tc);
+}
+.type-filter:hover {
+  border-color: var(--tc);
+  transform: translateY(-1px);
+}
+.type-filter.active {
+  background: var(--tc);
+  border-color: var(--tc);
+  color: var(--surface);
+}
+.type-filter.active .ico,
+.type-filter.active b {
+  color: var(--surface);
+}
+.type-filter.active b {
+  background: color-mix(in oklab, var(--surface) 22%, transparent);
+}
+@media (max-width: 640px) {
+  .type-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .type-filter {
+    flex: none;
+  }
+}
+
+/* transform-origin has no start/end keywords; this edge follows the page direction instead. */
+:root {
+  --start-edge: left;
+}
+[dir='rtl'] {
+  --start-edge: right;
+}

@@ -1,16 +1,22 @@
 {
   "name": "capital-science-faculty",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.19.0",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "build": "node build-firebase-config.js"
+    "build": "node build.js",
+    "test": "node --test tests/*.test.js && python3 -m unittest discover -s scripts/tests",
+    "lint": "npx -y eslint@9.39.5 . && npx -y prettier@3.10.3 --check .",
+    "verify": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "firebase-admin": "14.5.0",
     "nodemailer": "^7.0.13"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

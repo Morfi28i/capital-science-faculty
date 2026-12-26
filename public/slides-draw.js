@@ -150,7 +150,12 @@ export function drawCover(canvas, deck, l, t, font) {
 }
 // A titled box. Every visual below is built from these.
 function card(c, x, y, w, h, item, t, font, scale, { glow, center = true, big = 1 } = {}) {
-  panel(c, x, y, w, h, { fill: t.card, stroke: glow ? t.second : t.ink, glow: glow ? t.second : null, line: glow ? 3 : 1.6 });
+  panel(c, x, y, w, h, {
+    fill: t.card,
+    stroke: glow ? t.second : t.ink,
+    glow: glow ? t.second : null,
+    line: glow ? 3 : 1.6,
+  });
   const pad = 14,
     inner = w - pad * 2,
     align = center ? 'center' : hasArabic(`${item.title}${item.text}`) ? 'right' : 'left',
@@ -158,10 +163,27 @@ function card(c, x, y, w, h, item, t, font, scale, { glow, center = true, big = 
     titleH = item.text ? Math.min((h - pad * 2) * 0.42, 90) : h - pad * 2;
   const title = fit(c, item.title || '', inner, titleH, Math.round(34 * big * scale), 14, 700, font, 1.2);
   const titleH_ = title.lines.length * title.size * title.lead;
-  const body = item.text ? fit(c, item.text, inner, Math.max(h - pad * 2 - titleH_ - 6, 14), Math.round(27 * big * scale), 13, 400, font, 1.3) : null;
+  const body = item.text
+    ? fit(
+        c,
+        item.text,
+        inner,
+        Math.max(h - pad * 2 - titleH_ - 6, 14),
+        Math.round(27 * big * scale),
+        13,
+        400,
+        font,
+        1.3,
+      )
+    : null;
   const total = titleH_ + (body ? body.lines.length * body.size * body.lead + 6 : 0);
   // The words sit in the middle of the box, so a tall box never looks half empty.
-  const after = write(c, title, ax, y + Math.max(pad - 2, (h - total) / 2), { weight: 700, font, color: t.ink, align });
+  const after = write(c, title, ax, y + Math.max(pad - 2, (h - total) / 2), {
+    weight: 700,
+    font,
+    color: t.ink,
+    align,
+  });
   if (body) write(c, body, ax, after + 2, { font, color: t.ink, align });
 }
 function drawTree(c, v, box, t, font, scale) {
@@ -175,10 +197,26 @@ function drawTree(c, v, box, t, font, scale) {
     w = (box.w - gap * (items.length - 1)) / items.length,
     h = Math.min(box.y + box.h - top, box.h * 0.62);
   const busY = box.y + rootH + 24;
-  connector(c, [[cx, box.y + rootH], [cx, busY]], t.ink);
+  connector(
+    c,
+    [
+      [cx, box.y + rootH],
+      [cx, busY],
+    ],
+    t.ink,
+  );
   items.forEach((item, i) => {
     const x = box.x + i * (w + gap);
-    connector(c, [[cx, busY], [x + w / 2, busY], [x + w / 2, top - 2]], t.ink, true);
+    connector(
+      c,
+      [
+        [cx, busY],
+        [x + w / 2, busY],
+        [x + w / 2, top - 2],
+      ],
+      t.ink,
+      true,
+    );
     card(c, x, top, w, h, item, t, font, scale, { glow: i === 0 });
   });
 }
@@ -204,13 +242,33 @@ function drawFlow(c, v, box, t, font, scale, rtl) {
       if (ny === y) {
         const from = nx > x ? x + w : x,
           to = nx > x ? nx : nx + w;
-        connector(c, [[from + (nx > x ? 3 : -3), y + h / 2], [to - (nx > x ? 3 : -3), y + h / 2]], t.ink, true);
+        connector(
+          c,
+          [
+            [from + (nx > x ? 3 : -3), y + h / 2],
+            [to - (nx > x ? 3 : -3), y + h / 2],
+          ],
+          t.ink,
+          true,
+        );
       } else {
         const mid = y + h + rowGap / 2;
-        connector(c, [[x + w / 2, y + h], [x + w / 2, mid], [nx + w / 2, mid], [nx + w / 2, ny - 2]], t.ink, true);
+        connector(
+          c,
+          [
+            [x + w / 2, y + h],
+            [x + w / 2, mid],
+            [nx + w / 2, mid],
+            [nx + w / 2, ny - 2],
+          ],
+          t.ink,
+          true,
+        );
       }
     }
-    card(c, x, y, w, h, { title: `${i + 1}. ${item.title}`, text: item.text }, t, font, scale, { glow: i === 0 });
+    card(c, x, y, w, h, { title: `${i + 1}. ${item.title}`, text: item.text }, t, font, scale, {
+      glow: i === 0,
+    });
   });
 }
 function drawCards(c, v, box, t, font, scale) {
@@ -223,7 +281,18 @@ function drawCards(c, v, box, t, font, scale) {
     top = box.y + (box.h - (h * rows + gap * (rows - 1))) / 2,
     big = items.length <= 3 ? 1.28 : 1;
   items.forEach((item, i) => {
-    card(c, box.x + (i % cols) * (w + gap), top + Math.floor(i / cols) * (h + gap), w, h, item, t, font, scale, { glow: i === 0 && v.type !== 'compare', center: true, big });
+    card(
+      c,
+      box.x + (i % cols) * (w + gap),
+      top + Math.floor(i / cols) * (h + gap),
+      w,
+      h,
+      item,
+      t,
+      font,
+      scale,
+      { glow: i === 0 && v.type !== 'compare', center: true, big },
+    );
   });
 }
 function drawTable(c, v, box, t, font, scale) {
@@ -237,14 +306,21 @@ function drawTable(c, v, box, t, font, scale) {
   panel(c, box.x, box.y, box.w, headH, { fill: t.accent, radius: 6 });
   v.headers.slice(0, cols).forEach((h, i) => {
     const b = fit(c, h, w - 20, headH - 8, Math.round(29 * scale), 13, 700, font, 1.15);
-    write(c, b, xOf(i) + w / 2, box.y + (headH - b.lines.length * b.size * b.lead) / 2 - 1, { weight: 700, font, color: t.bg });
+    write(c, b, xOf(i) + w / 2, box.y + (headH - b.lines.length * b.size * b.lead) / 2 - 1, {
+      weight: 700,
+      font,
+      color: t.bg,
+    });
   });
   rows.forEach((row, r) => {
     const y = box.y + headH + r * rowH;
     panel(c, box.x, y, box.w, rowH, { fill: r % 2 ? t.soft : t.card, radius: 0 });
     row.slice(0, cols).forEach((cell, i) => {
       const b = fit(c, cell, w - 20, rowH - 8, Math.round(27 * scale), 12, 400, font, 1.2);
-      write(c, b, xOf(i) + w / 2, y + (rowH - b.lines.length * b.size * b.lead) / 2 - 1, { font, color: t.ink });
+      write(c, b, xOf(i) + w / 2, y + (rowH - b.lines.length * b.size * b.lead) / 2 - 1, {
+        font,
+        color: t.ink,
+      });
     });
   });
 }
@@ -270,9 +346,39 @@ function drawLabels(c, v, box, t, font, scale, image) {
         ax = align === 'right' ? x + sideW : x;
       const head = fit(c, item.title || '', sideW, rowH * 0.42, Math.round(28 * scale), 13, 700, font, 1.15);
       const end = write(c, head, ax, y, { weight: 700, font, color: t.accent, align });
-      if (item.text) write(c, fit(c, item.text, sideW, Math.max(rowH - (end - y) - 8, 14), Math.round(23 * scale), 12, 400, font, 1.22), ax, end, { font, color: t.ink, align });
+      if (item.text)
+        write(
+          c,
+          fit(
+            c,
+            item.text,
+            sideW,
+            Math.max(rowH - (end - y) - 8, 14),
+            Math.round(23 * scale),
+            12,
+            400,
+            font,
+            1.22,
+          ),
+          ax,
+          end,
+          { font, color: t.ink, align },
+        );
       const lineY = y + Math.min(head.size * 0.7, rowH / 2);
-      connector(c, left ? [[x + sideW + 6, lineY], [ix - 6, lineY]] : [[x - 6, lineY], [ix + imgW + 6, lineY]], t.second, true);
+      connector(
+        c,
+        left
+          ? [
+              [x + sideW + 6, lineY],
+              [ix - 6, lineY],
+            ]
+          : [
+              [x - 6, lineY],
+              [ix + imgW + 6, lineY],
+            ],
+        t.second,
+        true,
+      );
     });
   });
 }
@@ -361,8 +467,22 @@ export function drawSlide(canvas, slide, page, l, t, font, image) {
     const r = Math.min(half / image.width, box.h / image.height);
     const ix = rtl ? x : x + w - half;
     panel(c, ix - 3, y - 3, half + 6, box.h + 6, { fill: '#ffffff', stroke: t.ink, line: 1.5, radius: 4 });
-    c.drawImage(image, ix + (half - image.width * r) / 2, y + (box.h - image.height * r) / 2, image.width * r, image.height * r);
-    if (slide.bullets.length) drawBullets(c, slide.bullets, { x: rtl ? x + half + 24 : x, y, w: w - half - 24, h: box.h }, t, font, scale);
+    c.drawImage(
+      image,
+      ix + (half - image.width * r) / 2,
+      y + (box.h - image.height * r) / 2,
+      image.width * r,
+      image.height * r,
+    );
+    if (slide.bullets.length)
+      drawBullets(
+        c,
+        slide.bullets,
+        { x: rtl ? x + half + 24 : x, y, w: w - half - 24, h: box.h },
+        t,
+        font,
+        scale,
+      );
   } else drawBullets(c, slide.bullets, box, t, font, scale, l.layout === 'center');
   footer(c, W, H, t, l, font, page);
 }

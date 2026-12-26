@@ -1,0 +1,259 @@
+/* ---------- Liquid glass ----------
+   One material for the floating layer only: the things that sit above moving content (top bar, dhikr strip, menu,
+   notifications, dialogs, toasts, hero cards). Cards, lists and forms stay solid so they stay easy to read.
+   public/glass.js adds .glass-lite on weak devices and --lens where the browser can bend the edges. */
+:root {
+  --bar-gap: 10px;
+  --glass-tint: light-dark(#fffdf8, #1b2620);
+  /* Dense enough for AA text over pure black or white: the least is 75% with the colours used here. */
+  --glass-solid: 76%;
+  --glass-blur: 14px;
+  --glass-light: light-dark(#ffffffd9, #ffffff3d);
+  --glass-shade: light-dark(#1d463214, #0006);
+  --glass-rim: light-dark(#1d46321f, #ffffff1f);
+  --glass-drop: 0 1px 2px light-dark(#1d463214, #0004), 0 14px 36px -16px light-dark(#1d463252, #000c);
+}
+.topbar::before,
+.dhikr,
+.nav.nav-open,
+.inbox-pop,
+.float-card,
+.toast,
+.offline-bar,
+.profile-save-bar,
+.report-dialog,
+.slides-dialog,
+.admin-dialog {
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--glass-light) 55%, transparent),
+      transparent 42%,
+      transparent 72%,
+      color-mix(in srgb, var(--glass-light) 26%, transparent)
+    ),
+    color-mix(in srgb, var(--glass-tint) var(--glass-solid), transparent);
+  border: 1px solid var(--glass-rim);
+  /* Light catches the upper rim, a thinner line answers it below, and the body darkens slightly inside. */
+  box-shadow:
+    inset 0 1.5px 1px -0.5px var(--glass-light),
+    inset 0 -1px 1px -0.5px color-mix(in srgb, var(--glass-light) 60%, transparent),
+    inset 0 -10px 18px -14px var(--glass-shade),
+    var(--glass-drop);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+}
+
+/* Quiet grey text is too faint over moving content, so it steps up one shade on glass. */
+.topbar,
+.inbox-pop,
+.float-card,
+.report-dialog,
+.slides-dialog,
+.admin-dialog {
+  --muted: light-dark(#37463d, #c9d4cc);
+}
+.topbar .brand-text b,
+.dhikr-fixed {
+  color: light-dark(var(--primary), color-mix(in srgb, var(--primary) 45%, #fff));
+}
+
+/* ---------- Top bar: a floating capsule ---------- */
+.topbar {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--max) - 2 * var(--gutter));
+  margin: var(--bar-gap) auto 0;
+  border-radius: 999px;
+}
+/* The glass is a layer behind the bar, not the bar itself: a filter on the bar would stop the menu and the
+   notifications inside it from having their own. */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+/* While pages change, the bar is a still picture with nothing to blur, so it is almost solid. */
+.changing-page .topbar {
+  view-transition-name: topbar;
+}
+.changing-page .topbar::before {
+  --glass-solid: 94%;
+}
+.topbar-inner {
+  padding: 8px 10px 8px 10px;
+  padding-inline-start: 14px;
+}
+.topbar .icon-btn,
+.topbar .avatar-mini {
+  border-color: var(--glass-rim);
+  background: color-mix(in srgb, var(--surface) 46%, transparent);
+  box-shadow: inset 0 1px 1px -0.5px var(--glass-light);
+}
+.topbar .icon-btn:active,
+.topbar .avatar-mini:active {
+  transform: scale(0.92);
+}
+.nav a {
+  color: light-dark(var(--ink-2), var(--ink));
+}
+/* The open page sits under a drop of tinted glass that slides to the next link. */
+.nav a[aria-current='page'] {
+  color: var(--primary-ink);
+  background: linear-gradient(180deg, light-dark(#ffffff38, #ffffff59), transparent 55%), var(--primary);
+  box-shadow:
+    inset 0 1px 1px -0.5px light-dark(#ffffff8c, #fffc),
+    inset 0 -6px 10px -8px #0006,
+    0 4px 12px -6px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+@media (min-width: 1141px) {
+  /* Glass does not stack on glass: inside the capsule the menu needs no box of its own. */
+  .nav {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .changing-page .nav a[aria-current='page'] {
+    view-transition-name: nav-drop;
+  }
+  ::view-transition-group(nav-drop) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+}
+@media (max-width: 1140px) {
+  .nav {
+    inset: calc(var(--bar-gap) + var(--topbar-h, 60px) + 8px) var(--gutter) auto;
+  }
+  .nav.nav-open {
+    --glass-solid: 82%;
+    --glass-blur: 20px;
+  }
+}
+@media (max-width: 640px) {
+  .topbar {
+    width: calc(100% - 20px);
+  }
+  .topbar-inner {
+    padding: 6px;
+    padding-inline-start: 10px;
+    gap: 8px;
+  }
+  .inbox-pop {
+    top: calc(var(--bar-gap) + var(--topbar-h, 54px) + 8px);
+  }
+}
+
+/* ---------- The other floating pieces ---------- */
+.dhikr {
+  --glass-tint: var(--gold-soft);
+  border-color: color-mix(in srgb, var(--gold) 38%, transparent);
+}
+.inbox-pop {
+  --glass-solid: 84%;
+  --glass-blur: 22px;
+}
+/* A turned square cannot match the light of the panel, so the panel floats free. */
+.inbox-caret {
+  display: none;
+}
+.toast,
+.offline-bar {
+  --glass-tint: var(--ink);
+  --glass-solid: 84%;
+  --glass-light: light-dark(#ffffff52, #ffffffb3);
+}
+.profile-save-bar {
+  --glass-solid: 82%;
+  border-color: var(--gold);
+}
+.report-dialog,
+.slides-dialog,
+.admin-dialog {
+  --glass-solid: 86%;
+  --glass-blur: 26px;
+}
+/* The page has to show through a little, otherwise there is nothing for the glass to bend. */
+.report-dialog::backdrop,
+.slides-dialog::backdrop,
+.admin-dialog::backdrop {
+  background: light-dark(#17241c66, #0009);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- How much of it a device gets ---------- */
+/* Two surfaces stay on screen over a background that never stops moving, so phones use a smaller blur for them. */
+.low-power .topbar::before,
+.low-power .dhikr {
+  --glass-blur: 9px;
+}
+/* The hero cards float all the time; their blur would be redrawn on every frame. */
+.low-power .float-card {
+  --glass-solid: 94%;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.topbar[style*='--lens']::before,
+.dhikr[style*='--lens'] {
+  backdrop-filter: blur(5px) var(--lens) blur(2px) saturate(1.7);
+}
+.glass-lite .topbar::before,
+.glass-lite :is(.dhikr, .nav, .inbox-pop, .float-card, .toast, .offline-bar, .profile-save-bar, dialog) {
+  --glass-solid: 95%;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root .topbar::before,
+  :root :is(.dhikr, .nav, .inbox-pop, .float-card, .toast, .offline-bar, .profile-save-bar, dialog) {
+    --glass-solid: 100%;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Everything fits inside the capsule, with the bell of a signed-in student too ---------- */
+@media (min-width: 1141px) {
+  .topbar-inner {
+    gap: 12px;
+  }
+  .topbar .nav {
+    gap: 0;
+  }
+  .topbar .nav a {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  /* The strip under the bar already says it is new. */
+  .topbar .new-pill {
+    display: none;
+  }
+  .topbar .tools {
+    gap: 6px;
+  }
+}
+@media (min-width: 1141px) and (max-width: 1300px) {
+  .topbar .nav a {
+    padding-inline: 6px;
+    font-size: 12.5px;
+  }
+  .topbar .brand-text {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .topbar .tools {
+    gap: 4px;
+  }
+  .topbar .tools > *,
+  .topbar .inbox-btn {
+    min-width: 36px;
+    padding-inline: 7px;
+  }
+  .topbar .avatar-mini {
+    width: 36px;
+    padding: 0;
+  }
+}

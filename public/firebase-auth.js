@@ -359,6 +359,10 @@ export async function slidesRequest(path, { method = 'GET', body } = {}) {
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error || 'Request failed.'), { status: response.status, code: result.code });
+  if (!response.ok)
+    throw Object.assign(new Error(result.error || 'Request failed.'), {
+      status: response.status,
+      code: result.code,
+    });
   return result;
 }

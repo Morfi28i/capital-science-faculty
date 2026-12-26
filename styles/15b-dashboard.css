@@ -1,0 +1,247 @@
+/* ---------- Change dashboard password ---------- */
+.admin-pass-open {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    color 0.25s;
+}
+.admin-pass-open svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: transform 0.35s var(--ease);
+}
+.admin-pass-open:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+.admin-pass-open:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+.admin-pass-open:focus-visible,
+.pass-eye:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.admin-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.admin-dialog::backdrop {
+  background: color-mix(in oklab, #0d1611 55%, transparent);
+  backdrop-filter: blur(3px);
+}
+.admin-dialog[open] {
+  animation: pass-in 0.35s var(--ease);
+}
+.admin-dialog[open]::backdrop {
+  animation: pass-fade 0.35s ease;
+}
+@keyframes pass-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes pass-fade {
+  from {
+    opacity: 0;
+  }
+}
+.admin-dialog .admin-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.admin-dialog h2 {
+  margin: 0;
+}
+.admin-dialog .admin-muted {
+  margin: 0;
+}
+.pass-field {
+  position: relative;
+  display: block;
+  margin-top: 6px;
+}
+.pass-field input {
+  width: 100%;
+  padding-inline-end: 44px;
+}
+.pass-eye {
+  position: absolute;
+  inset-block: 0;
+  right: 4px;
+  width: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pass-eye svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.pass-eye[aria-pressed='true'] {
+  color: var(--mint);
+}
+.pass-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pass-rules li {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 12px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.pass-rules li::before {
+  content: '○ ';
+}
+.pass-rules li.ok {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.pass-rules li.ok::before {
+  content: '✓ ';
+}
+@media (max-width: 920px) {
+  .admin-pass-open {
+    margin-top: 0;
+    align-self: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-dialog[open],
+  .admin-dialog[open]::backdrop {
+    animation: none;
+  }
+}
+.login-forgot {
+  justify-self: center;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--gold) 60%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    text-underline-offset 0.25s var(--ease);
+}
+.login-forgot:hover {
+  color: var(--ink);
+  text-underline-offset: 6px;
+}
+.login-forgot:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.login-forgot:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.login-sent {
+  margin: 0;
+  min-height: 1lh;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.login-sent.ok {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary);
+  animation: pass-in 0.35s var(--ease);
+}
+.login-box .admin-form {
+  display: grid;
+  gap: 12px;
+}
+/* ---------- Dashboard as an installed app ---------- */
+.admin-install[hidden] {
+  display: none;
+}
+.admin-pass-open + .admin-install {
+  margin-top: -14px;
+}
+.install-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-inline-start: 22px;
+  line-height: 1.7;
+}
+.install-steps li::marker {
+  color: var(--gold);
+  font-weight: 700;
+}
+/* The page now runs under the notch and home bar, so the dashboard keeps its own clear edges. */
+.admin-side {
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-inline: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.admin-main {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+@media (max-width: 920px) {
+  .admin-main {
+    padding-inline: max(clamp(16px, 3vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  /* The colour wash is wider than the menu; without this it escaped the menu and widened the whole page. */
+  .admin-side {
+    position: relative;
+  }
+  /* Every section stays readable instead of being squeezed into one row. */
+  .admin-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .admin-nav button {
+    flex: 0 0 auto;
+  }
+  .admin-pass-open + .admin-install {
+    margin-top: -6px;
+  }
+}

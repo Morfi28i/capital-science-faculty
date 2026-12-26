@@ -1,0 +1,731 @@
+/* =====================================================================
+   Sign-up redesign: an animated backdrop, one professional card with a
+   real stepper, fields with icons, tiles and a segmented control.
+   ===================================================================== */
+.onboarding {
+  grid-template-columns: 1fr;
+  place-items: center;
+  padding: clamp(0px, 3vw, 36px);
+  overflow: hidden;
+}
+/* Backdrop: three drifting colour blobs, a fading grid and the molecule network. */
+.ob-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ob-bg .molecule-field {
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
+}
+.ob-blob {
+  position: absolute;
+  width: 55vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.ob-blob.a {
+  top: -20vmax;
+  inset-inline-start: -15vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 32%, transparent), transparent 62%);
+}
+.ob-blob.b {
+  bottom: -25vmax;
+  inset-inline-end: -10vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--gold) 26%, transparent), transparent 62%);
+}
+.ob-blob.c {
+  top: 30%;
+  left: 40%;
+  width: 34vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--mint) 20%, transparent), transparent 62%);
+}
+.ob-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse at center, #000, transparent 75%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-blob.a {
+    animation: drift-a 20s ease-in-out infinite alternate;
+  }
+  .ob-blob.b {
+    animation: drift-b 24s ease-in-out infinite alternate;
+  }
+  .ob-blob.c {
+    animation: drift-c 17s ease-in-out infinite alternate;
+  }
+}
+
+/* The card: two panels with a colour ring running round its edge. */
+.ob-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.82fr) 1.18fr;
+  width: min(1180px, 100%);
+  height: min(780px, 100%);
+  border-radius: 30px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    conic-gradient(from var(--angle), var(--primary), var(--gold), var(--mint), var(--primary)) border-box;
+  box-shadow:
+    0 40px 120px -40px #000a,
+    0 0 0 1px color-mix(in oklab, var(--primary) 10%, transparent);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-shell {
+    animation:
+      shell-in 0.9s var(--ease) both,
+      ring-turn 8s linear infinite;
+  }
+}
+@keyframes shell-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+}
+.ob-shell .onboard-left {
+  border-radius: 0;
+}
+.ob-shell .onboard-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  overflow-y: auto;
+  padding: 0;
+  background:
+    radial-gradient(
+      460px circle at var(--mx, 70%) var(--my, 30%),
+      color-mix(in oklab, var(--primary) 9%, transparent),
+      transparent 70%
+    ),
+    var(--paper);
+}
+.ob-shell .onboard-progress {
+  position: sticky;
+  top: 0;
+}
+
+/* Header: the stepper and the close button. */
+.ob-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px clamp(18px, 4vw, 40px) 14px;
+  background: linear-gradient(var(--paper) 70%, transparent);
+}
+.ob-head .onboard-close {
+  position: static;
+  flex: none;
+}
+.ob-stepper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ob;
+}
+.ob-stepper li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+/* The line joining each stage to the next fills once the stage is done. */
+.ob-stepper li:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--primary), var(--gold)) var(--start-edge) / 0% 100% no-repeat,
+    var(--line);
+  transition: background-size 0.6s var(--ease);
+}
+.ob-stepper li.done::after {
+  background-size: 100% 100%;
+}
+.ob-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  transition:
+    background 0.35s,
+    color 0.35s,
+    border-color 0.35s,
+    transform 0.35s var(--ease);
+}
+.ob-num .ico {
+  width: 16px;
+  height: 16px;
+}
+.ob-stepper b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.4s var(--ease),
+    opacity 0.3s;
+}
+.ob-stepper li.current b {
+  max-width: 120px;
+  opacity: 1;
+  color: var(--ink);
+}
+.ob-stepper li.current .ob-num {
+  background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 60%, var(--gold)));
+  border-color: transparent;
+  color: var(--primary-ink);
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+.ob-stepper li.done .ob-num {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-stepper li {
+    animation: rise 0.5s var(--ease) both;
+    animation-delay: calc(var(--i) * 70ms + 0.3s);
+  }
+  .ob-stepper li.current .ob-num {
+    animation: stage-pulse 2s ease-in-out infinite;
+  }
+}
+@keyframes stage-pulse {
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+}
+/* On the welcome screen the stepper is a preview: every stage dimmed. */
+.onboarding[data-stage='0'] .ob-stepper {
+  opacity: 0.55;
+}
+
+/* Step content. */
+.ob-shell .onboard-step {
+  align-self: center;
+  padding: 8px clamp(20px, 5vw, 56px) 40px;
+  max-width: 600px;
+}
+.ob-shell .onboard-step h1 {
+  font-size: clamp(30px, 3.8vw, 46px);
+  letter-spacing: -0.02em;
+}
+
+/* Fields: big rounded inputs with an icon on the start side. */
+.onboarding label {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.onboarding label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select) {
+  height: 54px;
+  padding-inline: 48px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.onboarding label:has(> input:not([type='radio'], [type='checkbox'], [type='file']), > select)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 16px;
+  bottom: 27px;
+  translate: 0 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  mask: var(--field-icon) center / contain no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease);
+}
+.onboarding label:focus-within::before {
+  transform: scale(1.15) rotate(-6deg);
+}
+.onboarding label {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5'/%3E%3C/svg%3E");
+}
+.onboarding label:has(> input[type='email']) {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E");
+}
+.onboarding label:has(> input[type='password']) {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+}
+.onboarding label:has(> input[type='tel']) {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2.5'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E");
+}
+.onboarding label:has(> select) {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");
+}
+.onboarding label:has(> input[inputmode='numeric']) {
+  --field-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+/* Three name fields side by side on wide screens. */
+.onboarding .profile-name-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Gender: a segmented control with a sliding highlight. */
+.onboarding .gender-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.onboarding .gender-choice legend {
+  float: left;
+  width: 100%;
+  grid-column: 1 / -1;
+  padding: 2px 6px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.onboarding .choice-pill {
+  display: block;
+  font-weight: 500;
+}
+.onboarding .choice-pill input {
+  position: absolute;
+  opacity: 0;
+}
+.onboarding .choice-pill span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 13px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-2);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.25s var(--ease),
+    box-shadow 0.3s;
+}
+.onboarding .choice-pill:hover span {
+  background: var(--primary-soft);
+}
+.onboarding .choice-pill input:checked + span {
+  background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 65%, var(--gold)));
+  color: var(--primary-ink);
+  box-shadow: 0 8px 20px -10px var(--primary);
+  transform: scale(1.02);
+}
+.onboarding .choice-pill input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Sign-in choices: large tiles in a two-column grid. */
+.ob-shell .auth-choice-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.ob-shell .auth-choice {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto auto;
+  justify-items: start;
+  gap: 6px;
+  min-height: 150px;
+  padding: 20px;
+  border-radius: 22px;
+}
+.ob-shell .auth-choice > span {
+  grid-row: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  margin-bottom: 6px;
+}
+.ob-shell .auth-choice b {
+  font-size: 17px;
+}
+
+/* Buttons: a bold gradient primary and a calm text link. */
+.onboarding .button.primary {
+  min-height: 54px;
+  min-width: 200px;
+  padding-inline: 26px;
+  border: 0;
+  background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 62%, var(--gold)));
+  box-shadow: 0 14px 34px -14px var(--primary);
+  font-size: 15px;
+}
+.onboarding .button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 90%, #fff), var(--gold));
+}
+.onboarding .skip-link {
+  font-size: 13.5px;
+}
+
+/* The avatar gallery: rounder tiles with a glow. */
+.onboarding .avatar-option {
+  border-radius: 20px;
+}
+
+/* Phones and small tablets: one column, the green panel becomes a compact top band. */
+@media (max-width: 860px) {
+  .onboarding {
+    padding: 0;
+  }
+  .ob-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    border-radius: 0;
+    border-width: 0;
+    background: var(--paper);
+  }
+  .ob-shell .onboard-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    min-height: 0;
+  }
+  .ob-shell .onboard-left .onboard-decoration {
+    display: block;
+  }
+  .ob-shell .onboard-left .onboard-decoration > :not(.atom),
+  .ob-shell .onboard-left .onboard-facts,
+  .ob-shell .onboard-left .onboard-foot,
+  .ob-shell .onboard-left .stars {
+    display: none;
+  }
+  .ob-shell .onboard-left .atom.small {
+    width: 74px;
+  }
+  .ob-shell .onboard-left .atom-nucleus span {
+    font-size: 22px;
+  }
+  .ob-head {
+    padding: 12px 16px 10px;
+  }
+  .ob-num {
+    width: 30px;
+    height: 30px;
+  }
+  .ob-stepper li.current b {
+    max-width: 90px;
+  }
+  .ob-shell .onboard-step {
+    align-self: start;
+    padding: 6px 18px 32px;
+  }
+  .onboarding .profile-name-fields {
+    grid-template-columns: 1fr;
+  }
+  .onboarding .button.primary {
+    width: 100%;
+  }
+  .onboard-step form > .button {
+    justify-self: stretch;
+  }
+  .ob-shell .auth-choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .ob-shell .auth-choice {
+    min-height: 0;
+    grid-template-columns: 54px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+  }
+  .ob-shell .auth-choice > span {
+    grid-row: span 2;
+    margin: 0;
+  }
+}
+@media (max-width: 420px) {
+  .ob-stepper b {
+    display: none;
+  }
+  .onboarding .gender-choice {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Password checklist: each rule ticks green as it is met. */
+.strength {
+  flex-wrap: wrap;
+}
+.pw-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pw-rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s;
+}
+.pw-rules li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    transform 0.3s var(--ease);
+}
+.pw-rules li.ok {
+  color: #2fbf71;
+}
+.pw-rules li.ok::before {
+  border-color: #2fbf71;
+  background: #2fbf71
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 10px no-repeat;
+  transform: scale(1.15);
+}
+/* The current stage takes more room so its name shows in full. */
+.ob-stepper li {
+  transition: flex-grow 0.5s var(--ease);
+}
+.ob-stepper li.current {
+  flex-grow: 2.6;
+}
+.ob-stepper li.current b {
+  overflow: visible;
+}
+/* Field padding follows the page direction, not the field's own (email fields are left-to-right), so
+   the icon never covers the text. */
+[dir='rtl'] .onboarding label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select) {
+  padding: 0 48px 0 16px;
+}
+[dir='ltr'] .onboarding label > :is(input:not([type='radio'], [type='checkbox'], [type='file']), select) {
+  padding: 0 16px 0 48px;
+}
+/* Inside the segmented gender control the options lose their own pill frames. */
+.onboarding .choice-pill span {
+  display: grid;
+  width: 100%;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+}
+.onboarding .choice-pill input:checked + span {
+  font-weight: 700;
+}
+
+/* "Check Spam" tip on the check-your-email step */
+.spam-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 4px 0 6px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--ink-2);
+  animation: spam-tip-in 0.6s 0.4s ease-out both;
+}
+.spam-tip svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--gold);
+  animation: spam-tip-nudge 2.8s 1.2s ease-in-out infinite;
+}
+.spam-tip p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+@keyframes spam-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes spam-tip-nudge {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  85% {
+    transform: rotate(-12deg);
+  }
+  90% {
+    transform: rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spam-tip,
+  .spam-tip svg {
+    animation: none;
+  }
+}
+
+/* Fact card: category chip, skip button and a bar that fills over the minute until the next fact. */
+.onboard-facts {
+  overflow: hidden;
+  --fact-tint: #e6b964;
+}
+.onboard-facts[data-kind='physics'] {
+  --fact-tint: #8fc8ff;
+}
+.onboard-facts[data-kind='chemistry'] {
+  --fact-tint: #c7a6ff;
+}
+.onboard-facts[data-kind='biology'] {
+  --fact-tint: #8fd1a6;
+}
+.onboard-facts[data-kind='body'] {
+  --fact-tint: #ff9f9f;
+}
+.onboard-facts[data-kind='space'] {
+  --fact-tint: #b9b4ff;
+}
+.onboard-facts[data-kind='earth'] {
+  --fact-tint: #e3b07a;
+}
+.onboard-facts[data-kind='math'] {
+  --fact-tint: #ffd36e;
+}
+.onboard-facts[data-kind='animals'] {
+  --fact-tint: #9fe0c8;
+}
+.onboard-facts[data-kind='history'] {
+  --fact-tint: #f0c48a;
+}
+.fact-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fact-cat {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fact-tint);
+  background: color-mix(in srgb, var(--fact-tint) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fact-tint) 35%, transparent);
+  transition:
+    color 0.5s,
+    background 0.5s,
+    border-color 0.5s;
+}
+.fact-cat:empty {
+  display: none;
+}
+.fact-next {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff2e;
+  background: #ffffff10;
+  color: #f2efe4;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease);
+}
+.fact-next .ico {
+  width: 14px;
+  height: 14px;
+}
+.fact-next .ico {
+  transition: transform 0.5s var(--ease);
+}
+.fact-next:hover {
+  background: #ffffff24;
+}
+.fact-next:hover .ico {
+  transform: rotate(180deg);
+}
+.fact-next:active {
+  transform: scale(0.9);
+}
+.fact-next:focus-visible {
+  outline: 2px solid var(--fact-tint);
+  outline-offset: 2px;
+}
+.fact-timer {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--fact-tint));
+  transform: scaleX(0);
+  transform-origin: var(--start-edge, left);
+  opacity: 0.8;
+}
+.onboard-facts.ticking .fact-timer {
+  animation: fact-timer var(--fact-ms, 60s) linear both;
+}
+@keyframes fact-timer {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onboard-facts.ticking .fact-timer {
+    animation: none;
+  }
+}

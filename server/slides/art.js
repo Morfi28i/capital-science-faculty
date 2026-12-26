@@ -11,21 +11,37 @@ const GLOW = '#2b5cff';
 const FONT = 'Arial, Tahoma, sans-serif';
 const SCENE = { 1: [800, 600], 2: [600, 400], 3: [600, 400], 4: [600, 400] };
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 const isArabic = (s) => /[؀-ۿ]/.test(String(s));
 // Width of one line in pixels. Arabic joined letters run narrower than Latin capitals; both err on the wide side.
-const widthOf = (s, size, bold) => [...String(s)].length * size * (isArabic(s) ? 0.5 : 0.56) * (bold ? 1.06 : 1);
+const widthOf = (s, size, bold) =>
+  [...String(s)].length * size * (isArabic(s) ? 0.5 : 0.56) * (bold ? 1.06 : 1);
 
 export function wrap(text, size, maxWidth, bold, maxLines = 4) {
   // "(English term)" stays whole so it never reads reversed. One too long for the line is split, each piece isolated
   // left-to-right so its brackets stay put inside Arabic text.
-  const words = (String(text ?? '').trim().match(/\([^()]*\)[^\s]*|\S+/g) || []).flatMap((token) =>
-    token.includes(' ') && widthOf(token, size, bold) > maxWidth ? token.split(' ').reduce((pieces, word) => {
-      const last = pieces[pieces.length - 1];
-      if (last !== undefined && widthOf(`${last} ${word}`, size, bold) <= maxWidth) pieces[pieces.length - 1] = `${last} ${word}`;
-      else pieces.push(word);
-      return pieces;
-    }, []).map((piece) => `\u2066${piece}\u2069`) : [token],
+  const words = (
+    String(text ?? '')
+      .trim()
+      .match(/\([^()]*\)[^\s]*|\S+/g) || []
+  ).flatMap((token) =>
+    token.includes(' ') && widthOf(token, size, bold) > maxWidth
+      ? token
+          .split(' ')
+          .reduce((pieces, word) => {
+            const last = pieces[pieces.length - 1];
+            if (last !== undefined && widthOf(`${last} ${word}`, size, bold) <= maxWidth)
+              pieces[pieces.length - 1] = `${last} ${word}`;
+            else pieces.push(word);
+            return pieces;
+          }, [])
+          .map((piece) => `\u2066${piece}\u2069`)
+      : [token],
   );
   const lines = [];
   let line = '';
@@ -48,9 +64,14 @@ export function wrap(text, size, maxWidth, bold, maxLines = 4) {
 // One text block. align is the visual side: right-aligned Arabic uses direction=rtl with anchor start.
 function textBlock(lines, { x, y, size, bold, fill = INK, align = 'middle', rtl, gap = 1.28 }) {
   const dir = rtl ? ' direction="rtl"' : ' direction="ltr"';
-  const anchor = rtl ? { right: 'start', left: 'end', middle: 'middle' }[align] : { left: 'start', right: 'end', middle: 'middle' }[align];
+  const anchor = rtl
+    ? { right: 'start', left: 'end', middle: 'middle' }[align]
+    : { left: 'start', right: 'end', middle: 'middle' }[align];
   return lines
-    .map((line, i) => `<text x="${x}" y="${Math.round(y + i * size * gap)}" font-family="${FONT}" font-size="${size}"${bold ? ' font-weight="700"' : ''} fill="${fill}" text-anchor="${anchor}"${dir}>${esc(line)}</text>`)
+    .map(
+      (line, i) =>
+        `<text x="${x}" y="${Math.round(y + i * size * gap)}" font-family="${FONT}" font-size="${size}"${bold ? ' font-weight="700"' : ''} fill="${fill}" text-anchor="${anchor}"${dir}>${esc(line)}</text>`,
+    )
     .join('');
 }
 
@@ -81,7 +102,8 @@ export function parseScenes(raw) {
       const [, x, y, title = '', ...rest] = t.split('|');
       const lx = Number(x);
       const ly = Number(y);
-      if (Number.isFinite(lx) && Number.isFinite(ly) && title.trim()) current.labels.push({ x: lx, y: ly, title: title.trim(), text: rest.join(' ').trim() });
+      if (Number.isFinite(lx) && Number.isFinite(ly) && title.trim())
+        current.labels.push({ x: lx, y: ly, title: title.trim(), text: rest.join(' ').trim() });
     } else if (t === 'SCENE' && current) scene = [];
     else if (t.startsWith('FOCUS|')) focus = t.slice(6).trim();
     else if (t === 'ARROWS') arrows = true;
@@ -97,8 +119,14 @@ export function cleanScene(raw, prefix) {
   let s = String(raw)
     .replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, '')
     .replace(/<\/?svg\b[^>]*>/gi, '')
-    .replace(/<(script|style|foreignObject|iframe|object|embed|image|audio|video|animate\w*|set|text|tspan|feImage|a|title|desc|metadata)\b[^>]*\/>/gi, '')
-    .replace(/<(script|style|foreignObject|iframe|object|embed|image|audio|video|animate\w*|set|text|feImage|a|title|desc|metadata)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(
+      /<(script|style|foreignObject|iframe|object|embed|image|audio|video|animate\w*|set|text|tspan|feImage|a|title|desc|metadata)\b[^>]*\/>/gi,
+      '',
+    )
+    .replace(
+      /<(script|style|foreignObject|iframe|object|embed|image|audio|video|animate\w*|set|text|feImage|a|title|desc|metadata)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+      '',
+    )
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/\s(xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi, '')
     .replace(/url\(\s*['"]?(?!#)[^)]*\)/gi, 'none');
@@ -138,7 +166,10 @@ export function cleanScene(raw, prefix) {
 // frame shows what was drawn rather than the canvas that was asked for. Moves are followed; rotations and scales are not,
 // which at worst leaves a little more margin.
 export function drawnBox(scene) {
-  const body = String(scene).replace(/<(defs|clipPath|linearGradient|radialGradient|pattern|mask|symbol)\b[\s\S]*?<\/\1\s*>/gi, '');
+  const body = String(scene).replace(
+    /<(defs|clipPath|linearGradient|radialGradient|pattern|mask|symbol)\b[\s\S]*?<\/\1\s*>/gi,
+    '',
+  );
   const stack = [];
   let dx = 0;
   let dy = 0;
@@ -190,8 +221,16 @@ export function drawnBox(scene) {
         const nums = (list.match(/-?\d*\.?\d+/g) || []).map(Number);
         const rel = cmd === cmd.toLowerCase();
         const kind = cmd.toUpperCase();
-        if (kind === 'H') { x = rel ? x + (nums.at(-1) || 0) : nums.at(-1) ?? x; add(x, y); continue; }
-        if (kind === 'V') { y = rel ? y + (nums.at(-1) || 0) : nums.at(-1) ?? y; add(x, y); continue; }
+        if (kind === 'H') {
+          x = rel ? x + (nums.at(-1) || 0) : (nums.at(-1) ?? x);
+          add(x, y);
+          continue;
+        }
+        if (kind === 'V') {
+          y = rel ? y + (nums.at(-1) || 0) : (nums.at(-1) ?? y);
+          add(x, y);
+          continue;
+        }
         if (kind === 'Z' || nums.length < 2) continue;
         const step = { M: 2, L: 2, T: 2, S: 4, Q: 4, C: 6, A: 7 }[kind] || 2;
         for (let i = 0; i + step <= nums.length; i += step) {
@@ -238,13 +277,17 @@ const defs = () => `<defs>
 <feDisplacementMap in="SourceGraphic" in2="wobble" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
 </defs>`;
-const background = () => `<rect width="${W}" height="${H}" fill="url(#page)"/><rect width="${W}" height="${H}" fill="url(#grid-s)"/>`;
+const background = () =>
+  `<rect width="${W}" height="${H}" fill="url(#page)"/><rect width="${W}" height="${H}" fill="url(#grid-s)"/>`;
 
 function titleBlock(title) {
   const big = widthOf(title, 44, true) <= 1160;
   const size = big ? 44 : 38;
   const lines = wrap(title, size, 1160, true, 2);
-  return { svg: `<g data-part="title">${textBlock(lines, { x: W / 2, y: 62, size, bold: true, align: 'middle', rtl: isArabic(title), gap: 1.2 })}</g>`, bottom: 62 + (lines.length - 1) * size * 1.2 + 24 };
+  return {
+    svg: `<g data-part="title">${textBlock(lines, { x: W / 2, y: 62, size, bold: true, align: 'middle', rtl: isArabic(title), gap: 1.2 })}</g>`,
+    bottom: 62 + (lines.length - 1) * size * 1.2 + 24,
+  };
 }
 
 function focusStrip(text, rtl) {
@@ -270,12 +313,20 @@ function formulaBox(formula, y) {
 }
 
 function frame(x, y, w, h, panel, index, sceneSize, nameHeight, rtl) {
-  const [sw, sh] = sceneSize;
   const border = panel.highlight
     ? `<rect x="${x}" y="${y}" width="${w}" height="${h + nameHeight}" fill="#ffffff" stroke="${GLOW}" stroke-width="5" filter="url(#glow)"/>`
     : `<rect x="${x}" y="${y}" width="${w}" height="${h + nameHeight}" fill="#ffffff" stroke="${INK}" stroke-width="1.6" filter="url(#shadow)"/>`;
   const inset = 8;
-  const name = nameHeight ? textBlock(wrap(panel.name, 22, w - 16, true, 1), { x: x + w / 2, y: y + h + nameHeight - 11, size: 22, bold: true, align: 'middle', rtl: rtl || isArabic(panel.name) }) : '';
+  const name = nameHeight
+    ? textBlock(wrap(panel.name, 22, w - 16, true, 1), {
+        x: x + w / 2,
+        y: y + h + nameHeight - 11,
+        size: 22,
+        bold: true,
+        align: 'middle',
+        rtl: rtl || isArabic(panel.name),
+      })
+    : '';
   const view = viewFor(panel, w - inset * 2, h - inset, sceneSize);
   const box = `${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`;
   return `${border}<svg x="${x + inset}" y="${y + inset}" width="${w - inset * 2}" height="${h - inset}" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><g filter="url(#paint)"><rect x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}" fill="#f4f8fb"/>${cleanScene(panel.scene, `p${index}-`)}</g></svg>${name}`;
@@ -303,16 +354,36 @@ function column(labels, side, colX, colW, top, bottom, rtl, { titleSize, textSiz
     .map((l) => {
       const title = wrap(l.title, titleSize, colW, true, 2);
       const body = l.text && textSize ? wrap(l.text, textSize, colW, false, maxTextLines) : [];
-      return { ...l, titleLines: title, body, height: title.length * titleSize * 1.26 + body.length * textSize * 1.3 + 16 };
+      return {
+        ...l,
+        titleLines: title,
+        body,
+        height: title.length * titleSize * 1.26 + body.length * textSize * 1.3 + 16,
+      };
     });
   const total = items.reduce((sum, i) => sum + i.height, 0);
   const room = bottom - top;
   // Too much text for the room: shorten the descriptions until it fits.
   const heightOf = (i) => i.titleLines.length * titleSize * 1.26 + i.body.length * textSize * 1.3 + 16;
   const sum = () => items.reduce((all, i) => all + i.height, 0);
-  if (total > room) for (const i of items) if (i.body.length > 2) { i.body = [...i.body.slice(0, 2)]; i.body[1] += ' …'; i.height = heightOf(i); }
-  if (sum() > room) for (const i of items) if (i.body.length > 1) { i.body = [`${i.body[0]} …`]; i.height = heightOf(i); }
-  if (sum() > room) for (const i of items) { i.body = []; i.height = heightOf(i); }
+  if (total > room)
+    for (const i of items)
+      if (i.body.length > 2) {
+        i.body = [...i.body.slice(0, 2)];
+        i.body[1] += ' …';
+        i.height = heightOf(i);
+      }
+  if (sum() > room)
+    for (const i of items)
+      if (i.body.length > 1) {
+        i.body = [`${i.body[0]} …`];
+        i.height = heightOf(i);
+      }
+  if (sum() > room)
+    for (const i of items) {
+      i.body = [];
+      i.height = heightOf(i);
+    }
   while (sum() > room && items.length > 1) items.pop();
   let y = top;
   for (const i of items) {
@@ -330,12 +401,35 @@ function column(labels, side, colX, colW, top, bottom, rtl, { titleSize, textSiz
     const align = rtl ? 'right' : side === 'left' ? 'right' : 'left';
     const textX = align === 'right' ? colX + colW : colX;
     const firstY = i.top + titleSize;
-    const titleSvg = textBlock(i.titleLines, { x: textX, y: firstY, size: titleSize, bold: true, fill: INK, align, rtl, gap: 1.26 });
-    const bodySvg = i.body.length ? textBlock(i.body, { x: textX, y: firstY + i.titleLines.length * titleSize * 1.26 - 2, size: textSize, fill: SOFT_INK, align, rtl, gap: 1.3 }) : '';
-    const widest = Math.max(...i.titleLines.map((l) => widthOf(l, titleSize, true)), ...i.body.map((l) => widthOf(l, textSize)));
+    const titleSvg = textBlock(i.titleLines, {
+      x: textX,
+      y: firstY,
+      size: titleSize,
+      bold: true,
+      fill: INK,
+      align,
+      rtl,
+      gap: 1.26,
+    });
+    const bodySvg = i.body.length
+      ? textBlock(i.body, {
+          x: textX,
+          y: firstY + i.titleLines.length * titleSize * 1.26 - 2,
+          size: textSize,
+          fill: SOFT_INK,
+          align,
+          rtl,
+          gap: 1.3,
+        })
+      : '';
+    const widest = Math.max(
+      ...i.titleLines.map((l) => widthOf(l, titleSize, true)),
+      ...i.body.map((l) => widthOf(l, textSize)),
+    );
     // The line leaves from the edge of the words that faces the frame.
     const lineY = i.top + titleSize * 0.65;
-    const lineX = side === 'left' ? colX + colW + 12 : rtl ? Math.max(colX - 12, colX + colW - widest - 12) : colX - 12;
+    const lineX =
+      side === 'left' ? colX + colW + 12 : rtl ? Math.max(colX - 12, colX + colW - widest - 12) : colX - 12;
     const end = `<circle cx="${i.px.toFixed(1)}" cy="${i.py.toFixed(1)}" r="5.5" fill="${TEAL}" stroke="#ffffff" stroke-width="1.5"/>`;
     out += `<path d="M${lineX} ${lineY}L${i.px.toFixed(1)} ${i.py.toFixed(1)}" stroke="#ffffff" stroke-width="5" opacity=".75" fill="none"/><path d="M${lineX} ${lineY}L${i.px.toFixed(1)} ${i.py.toFixed(1)}" stroke="${TEAL}" stroke-width="2.4" fill="none"/><circle cx="${lineX}" cy="${lineY}" r="5" fill="${TEAL}"/>${end}${titleSvg}${bodySvg}`;
   }
@@ -345,7 +439,8 @@ function column(labels, side, colX, colW, top, bottom, rtl, { titleSize, textSiz
 function splitSides(labels, midX) {
   const left = [];
   const right = [];
-  for (const l of labels.slice().sort((a, b) => Math.abs(b.px - midX) - Math.abs(a.px - midX))) (l.px < midX ? left : right).push(l);
+  for (const l of labels.slice().sort((a, b) => Math.abs(b.px - midX) - Math.abs(a.px - midX)))
+    (l.px < midX ? left : right).push(l);
   while (left.length > right.length + 1) right.push(left.pop());
   while (right.length > left.length + 1) left.push(right.pop());
   return [left, right];
@@ -357,11 +452,23 @@ function layoutOne(panel, top, bottom, rtl) {
   const w = Math.round((h - 8) * (size[0] / size[1])) + 16;
   const x = Math.round((W - w) / 2);
   const y = Math.round(top + (bottom - top - h) / 2);
-  const placed = panel.labels.slice(0, 8).map((l) => ({ ...l, px: 0, py: 0, ...(() => { const p = toPage(l, panel, x, y, w, h, size); return { px: p.x, py: p.y }; })() }));
+  const placed = panel.labels.slice(0, 8).map((l) => ({
+    ...l,
+    px: 0,
+    py: 0,
+    ...(() => {
+      const p = toPage(l, panel, x, y, w, h, size);
+      return { px: p.x, py: p.y };
+    })(),
+  }));
   const [left, right] = splitSides(placed, W / 2);
   const colW = x - 56;
   const style = { titleSize: 22, textSize: 18, maxTextLines: 4 };
-  return frame(x, y, w, h, panel, 0, size, 0, rtl) + column(left, 'left', 26, colW - 10, top, bottom, rtl, style) + column(right, 'right', x + w + 30, colW - 10, top, bottom, rtl, style);
+  return (
+    frame(x, y, w, h, panel, 0, size, 0, rtl) +
+    column(left, 'left', 26, colW - 10, top, bottom, rtl, style) +
+    column(right, 'right', x + w + 30, colW - 10, top, bottom, rtl, style)
+  );
 }
 
 function layoutTwo(panels, top, bottom, rtl) {
@@ -381,8 +488,14 @@ function layoutTwo(panels, top, bottom, rtl) {
   });
   order.forEach((panel, i) => {
     const x = xs[i];
-    const placed = panel.labels.slice(0, 3).map((l) => { const p = toPage(l, panel, x, y, w, h, size); return { ...l, px: p.x, py: p.y }; });
-    out += i === 0 ? column(placed, 'left', 18, 226, top, bottom, rtl, style) : column(placed, 'right', 1036, 226, top, bottom, rtl, style);
+    const placed = panel.labels.slice(0, 3).map((l) => {
+      const p = toPage(l, panel, x, y, w, h, size);
+      return { ...l, px: p.x, py: p.y };
+    });
+    out +=
+      i === 0
+        ? column(placed, 'left', 18, 226, top, bottom, rtl, style)
+        : column(placed, 'right', 1036, 226, top, bottom, rtl, style);
   });
   return out;
 }
@@ -415,7 +528,15 @@ function layoutThree(panels, top, bottom, rtl, arrows) {
       const bl = l.text && textLines ? wrap(l.text, 17, w - 40, false, textLines) : [];
       out += `<circle cx="${markX}" cy="${y + 12}" r="11" fill="${TEAL}"/><text x="${markX}" y="${y + 17}" font-family="${FONT}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${n + 1}</text>`;
       out += textBlock(tl, { x: textX, y: y + 18, size: 19, bold: true, align: rtl ? 'right' : 'left', rtl });
-      out += textBlock(bl, { x: textX, y: y + 42, size: 17, fill: SOFT_INK, align: rtl ? 'right' : 'left', rtl, gap: 1.26 });
+      out += textBlock(bl, {
+        x: textX,
+        y: y + 42,
+        size: 17,
+        fill: SOFT_INK,
+        align: rtl ? 'right' : 'left',
+        rtl,
+        gap: 1.26,
+      });
       y += 26 + bl.length * 22 + 6;
     });
     if (arrows && i < order.length - 1) {
@@ -441,7 +562,17 @@ function layoutFour(panels, top, bottom, rtl) {
   const order = rtl ? [panels[1], panels[0], panels[3], panels[2]] : panels;
   let out = '';
   order.forEach((panel, i) => {
-    out += frame(xs[i % 2], top + Math.floor(i / 2) * (rowH + rowGap), w, h, panel, panels.indexOf(panel), size, nameH, rtl);
+    out += frame(
+      xs[i % 2],
+      top + Math.floor(i / 2) * (rowH + rowGap),
+      w,
+      h,
+      panel,
+      panels.indexOf(panel),
+      size,
+      nameH,
+      rtl,
+    );
   });
   const sides = [[], []];
   order.forEach((panel, i) => {
@@ -452,10 +583,15 @@ function layoutFour(panels, top, bottom, rtl) {
       sides[i % 2].push({ ...l, px: p.x, py: p.y });
     }
   });
-  return out + column(sides[0], 'left', 18, colW - 12, top, bottom, rtl, style) + column(sides[1], 'right', xs[1] + w + 24, colW - 12, top, bottom, rtl, style);
+  return (
+    out +
+    column(sides[0], 'left', 18, colW - 12, top, bottom, rtl, style) +
+    column(sides[1], 'right', xs[1] + w + 24, colW - 12, top, bottom, rtl, style)
+  );
 }
 
-const wrapSvg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs()}${background()}${body}</svg>`;
+const wrapSvg = (body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs()}${background()}${body}</svg>`;
 
 export function composeSlide(slide, deckLanguage, plan) {
   const title = slide.title || '';
@@ -463,7 +599,11 @@ export function composeSlide(slide, deckLanguage, plan) {
   const head = titleBlock(title);
   const strip = focusStrip(slide.note || plan.focus || '', rtl); // the lecture's own words come first
   const top = Math.round(head.bottom);
-  const formula = formulaBox(slide.formula, Math.round(strip.top - 12) - (slide.formula ? 28 * 1.3 * wrap(slide.formula, 28, 1040, true, 2).length + 22 : 0));
+  const formula = formulaBox(
+    slide.formula,
+    Math.round(strip.top - 12) -
+      (slide.formula ? 28 * 1.3 * wrap(slide.formula, 28, 1040, true, 2).length + 22 : 0),
+  );
   const bottom = Math.round(strip.top - 14 - formula.height);
   const panels = plan.panels;
   let body;
@@ -492,7 +632,8 @@ export function composeTable(slide, deckLanguage) {
   const colW = width / columns;
   const top = Math.round(head.bottom + 6);
   const bottom = strip.top - 14;
-  const measure = (cells, size, bold) => Math.max(...cells.map((c) => wrap(c, size, colW - 24, bold, 4).length), 1);
+  const measure = (cells, size, bold) =>
+    Math.max(...cells.map((c) => wrap(c, size, colW - 24, bold, 4).length), 1);
   const headLines = measure(headers, 22, true);
   const rowLines = rows.map((r) => measure(r, 20, false));
   const totalLines = rowLines.reduce((a, b) => a + b, 0);
@@ -506,7 +647,15 @@ export function composeTable(slide, deckLanguage) {
   if (headers.length) {
     out += `<rect x="${x}" y="${y}" width="${width}" height="${headH}" fill="#14305c"/>`;
     order(headers).forEach((c, i) => {
-      out += textBlock(wrap(c, 22, colW - 24, true, 4), { x: x + colW * i + colW / 2, y: y + 32, size: 22, bold: true, fill: '#ffffff', align: 'middle', rtl });
+      out += textBlock(wrap(c, 22, colW - 24, true, 4), {
+        x: x + colW * i + colW / 2,
+        y: y + 32,
+        size: 22,
+        bold: true,
+        fill: '#ffffff',
+        align: 'middle',
+        rtl,
+      });
     });
     y += headH;
   }
@@ -515,7 +664,14 @@ export function composeTable(slide, deckLanguage) {
     if (y + h > bottom + 1) return;
     if (r % 2) out += `<rect x="${x + 1}" y="${y}" width="${width - 2}" height="${h}" fill="#eaf3f7"/>`;
     order(row).forEach((c, i) => {
-      out += textBlock(wrap(c, 20, colW - 24, false, 4), { x: x + colW * i + colW / 2, y: y + pad / 2 + 20, size: 20, fill: INK, align: 'middle', rtl });
+      out += textBlock(wrap(c, 20, colW - 24, false, 4), {
+        x: x + colW * i + colW / 2,
+        y: y + pad / 2 + 20,
+        size: 20,
+        fill: INK,
+        align: 'middle',
+        rtl,
+      });
     });
     if (r) out += `<path d="M${x} ${y}H${x + width}" stroke="#c9d6e4"/>`;
     y += h;
@@ -527,9 +683,10 @@ export function composeTable(slide, deckLanguage) {
 export function scenePrompt(slide, deckLanguage, custom) {
   const ar = deckLanguage === 'ar';
   const count = slide.visual?.items?.length || 0;
-  const panelRule = count >= 2 && count <= 4
-    ? `This slide has ${count} items, so use exactly ${count} panels, one for each item, named after it. No item may be dropped.`
-    : 'Choose the number of panels by the content: 1 panel when one subject can show everything, which is the best choice whenever possible; 2 for a comparison; 3 for three items or steps; 4 for four kinds of something.';
+  const panelRule =
+    count >= 2 && count <= 4
+      ? `This slide has ${count} items, so use exactly ${count} panels, one for each item, named after it. No item may be dropped.`
+      : 'Choose the number of panels by the content: 1 panel when one subject can show everything, which is the best choice whenever possible; 2 for a comparison; 3 for three items or steps; 4 for four kinds of something.';
   return `You are a senior scientific illustrator painting a study slide. The finish to reach is a colour plate from a printed medical or science textbook: rich, softly shaded, accurate, filling its frame.
 
 You paint scenes and name their parts. Another program adds every word on the slide, so a scene holds no text at all: no letters, numbers or symbols anywhere inside SCENE.

@@ -1,0 +1,431 @@
+/* ---------- Lecture-to-slides agent ---------- */
+.new-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-inline-start: 6px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+.new-pill.big {
+  margin: 0 0 10px;
+  padding: 3px 12px;
+  font-size: 0.8rem;
+}
+.nav-new {
+  white-space: nowrap;
+}
+.slides-card {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: slides-rise 0.45s ease both;
+}
+@keyframes slides-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.slides-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: slides-spin 0.9s linear infinite;
+}
+@keyframes slides-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.slides-locked {
+  max-width: 640px;
+  text-align: center;
+  margin-inline: auto;
+}
+.slides-locked h2,
+.slides-dialog h2 {
+  margin: 8px 0 10px;
+}
+.slides-locked p,
+.slides-dialog p {
+  color: var(--ink-2);
+}
+.lock-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.lock-mark svg {
+  width: 26px;
+  height: 26px;
+}
+.slides-small {
+  font-size: 0.85rem;
+  color: var(--muted) !important;
+}
+.slides-small.is-bad {
+  color: var(--danger) !important;
+}
+.slides-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.slides-locked .slides-actions,
+.slides-dialog .slides-actions {
+  justify-content: center;
+}
+.slides-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(var(--radius) * 1.2);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.slides-dialog::backdrop {
+  background: color-mix(in srgb, #000 55%, transparent);
+  backdrop-filter: blur(3px);
+}
+.slides-form {
+  display: grid;
+  gap: 16px;
+}
+.slides-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 30px 16px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.slides-drop:hover,
+.slides-drop.drag,
+.slides-drop:focus-within {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.slides-drop.has-file {
+  border-style: solid;
+  border-color: var(--mint);
+}
+.slides-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.slides-drop small {
+  color: var(--muted);
+}
+.drop-icon {
+  color: var(--primary);
+}
+.drop-icon .ico {
+  width: 30px;
+  height: 30px;
+}
+.slides-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  align-items: center;
+}
+.slides-langs legend {
+  float: inline-start;
+  margin-inline-end: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 6px 0;
+}
+.slides-lang {
+  position: relative;
+}
+.slides-lang input {
+  position: absolute;
+  opacity: 0;
+}
+.slides-lang span {
+  display: block;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.slides-lang input:checked + span {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.slides-lang input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.slides-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.slides-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.2s;
+}
+.slides-history {
+  margin-top: 26px;
+}
+.slides-history ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.slides-job {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.job-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.is-failed .job-mark {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.job-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.job-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.job-text small {
+  color: var(--muted);
+}
+.slides-viewer {
+  margin-top: 28px;
+}
+.slides-viewer > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: end;
+}
+.slides-viewer h2 {
+  margin: 4px 0 0;
+}
+.slide-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.slide-card {
+  position: relative;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  animation: slides-rise 0.4s ease both;
+  animation-delay: calc(var(--i) * 50ms);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+.slide-num {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.slide-card h3 {
+  margin: 0 0 10px;
+  padding-inline-end: 26px;
+  color: var(--primary);
+}
+.slide-card ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 6px;
+}
+.slide-formula {
+  margin: 12px 0 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  text-align: center;
+  font-weight: 600;
+}
+.slide-note {
+  margin: 10px 0 0;
+  color: var(--gold);
+  font-size: 0.88rem;
+}
+.slides-revoke {
+  margin-top: 24px;
+  text-align: center;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.slides-admin-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.sa-stat {
+  display: grid;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.sa-stat b {
+  font-size: 1.4rem;
+}
+.sa-stat span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.sa-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.sa-form label {
+  display: grid;
+  gap: 4px;
+}
+.sa-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+.sa-jobs {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.sa-jobs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 760px) {
+}
+@media (prefers-reduced-motion: reduce) {
+}
+.slides-page > *,
+.slides-head > *,
+.slides-form > *,
+.slides-viewer > *,
+.slides-hype > *,
+#slides-panel,
+#slides-viewer {
+  min-width: 0;
+}
+.slides-page h1,
+.slides-hype h2,
+.slides-viewer h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+}
+.sa-jobs code {
+  font-size: 0.8rem;
+}
+.sa-jobs label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#slides-check-out:empty {
+  display: none;
+}
+/* The extra nav link must still fit beside the tools, English labels being wider. */
+@media (min-width: 1081px) and (max-width: 1460px) {
+  .nav {
+    gap: 0;
+  }
+  .nav a {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .nav-new .new-pill {
+    display: none;
+  }
+}
+@media (min-width: 1081px) and (max-width: 1240px) {
+  .nav a {
+    padding: 7px 7px;
+    font-size: 12.5px;
+  }
+}

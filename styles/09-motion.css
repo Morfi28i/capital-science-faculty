@@ -1,0 +1,779 @@
+/* ---------- Site-wide motion and visuals ----------
+   Everything here is decoration: it only uses transform and opacity, and turns off for visitors who
+   ask for reduced motion. Scroll-linked effects are progressive enhancement (no fallback needed). */
+
+/* Background: three slow colour glows and floating science symbols behind every page. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow {
+  position: absolute;
+  width: 46vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.glow-a {
+  top: -18vmax;
+  inset-inline-end: -12vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 26%, transparent), transparent 65%);
+}
+.glow-b {
+  bottom: -22vmax;
+  inset-inline-start: -14vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--gold) 20%, transparent), transparent 65%);
+}
+.glow-c {
+  top: 38%;
+  left: 38%;
+  width: 30vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--mint) 14%, transparent), transparent 65%);
+}
+.glyph {
+  position: absolute;
+  left: var(--x);
+  bottom: -60px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: calc(22px * var(--s));
+  color: color-mix(in oklab, var(--primary) 18%, transparent);
+  opacity: 0;
+  direction: ltr;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glow-a {
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .glow-b {
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .glow-c {
+    animation: drift-c 22s ease-in-out infinite alternate;
+  }
+  .glyph {
+    animation: glyph-rise var(--d) linear infinite;
+    animation-delay: var(--o);
+  }
+}
+@keyframes drift-a {
+  to {
+    transform: translate(-8vmax, 10vmax) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(10vmax, -8vmax) scale(1.2);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(-12vmax, -6vmax) scale(0.85);
+  }
+}
+@keyframes glyph-rise {
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-110vh) rotate(24deg);
+  }
+}
+
+/* Reading progress: a thin gradient bar at the top that fills as the page scrolls. */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--gold), var(--mint));
+  transform-origin: 0 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+[dir='rtl'] .scroll-progress {
+  transform-origin: 100% 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .scroll-progress {
+      animation: progress-fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@supports not ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .scroll-progress {
+    display: none;
+  }
+}
+@keyframes progress-fill {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Hero: the title rises in word by word; the atom drifts and turns as the page scrolls past it. */
+.hero h1 .word {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .can-animate .hero h1 .word,
+  .can-animate .hero-accent {
+    animation: word-in 0.8s var(--ease) both;
+    animation-delay: calc(var(--w, 3) * 110ms + 80ms);
+  }
+  .can-animate .hero .eyebrow,
+  .can-animate .hero-copy > p,
+  .can-animate .hero-actions {
+    animation: rise 0.7s var(--ease) both;
+  }
+  .can-animate .hero-copy > p {
+    animation-delay: 0.45s;
+  }
+  .can-animate .hero-actions {
+    animation-delay: 0.6s;
+  }
+  .can-animate .hero-art {
+    animation: art-in 1.1s var(--ease) both 0.2s;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: exit)) {
+    .hero-art .atom {
+      animation: atom-scroll linear both;
+      animation-timeline: view();
+      animation-range: exit -10% exit 100%;
+    }
+    .stats {
+      animation: stats-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(3deg);
+    filter: blur(6px);
+  }
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-12deg);
+  }
+}
+@keyframes atom-scroll {
+  to {
+    transform: translateY(70px) rotate(40deg) scale(0.9);
+    opacity: 0.3;
+  }
+}
+@keyframes stats-in {
+  from {
+    transform: translateY(40px) scale(0.96);
+    opacity: 0.3;
+  }
+}
+
+/* Numbers get a growing accent line under them. */
+.stat {
+  position: relative;
+}
+.stat::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 26px;
+  bottom: 14px;
+  width: 34px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--gold));
+  transform-origin: var(--start-edge);
+  transform: scaleX(0);
+  transition: transform 0.9s var(--ease) 0.3s;
+}
+.stat.visible::after {
+  transform: scaleX(1);
+}
+
+/* Spotlight: cards glow softly where the pointer is. */
+:is(
+  .group-card,
+  .quick-card,
+  .drive-entry,
+  .stat,
+  .dev-card,
+  .profile-card,
+  .contact-chip,
+  .idea-band
+):hover {
+  background-image: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--tc, var(--primary)) 13%, transparent),
+    transparent 70%
+  );
+}
+
+/* Page headings: the element tile flips in, the title slides in after it. */
+@media (prefers-reduced-motion: no-preference) {
+  .can-animate .page-heading .element-badge {
+    animation: badge-flip 0.9s var(--ease) both;
+  }
+  .can-animate .page-heading h1,
+  .can-animate .page-heading p {
+    animation: rise 0.7s var(--ease) both 0.15s;
+  }
+  .page-heading .element-badge {
+    transition: transform 0.4s var(--ease);
+  }
+  .page-heading .element-badge:hover {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .bottom-heading,
+    .contacts h2,
+    .idea-band {
+      animation: heading-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes badge-flip {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateY(-100deg) scale(0.8);
+  }
+}
+@keyframes heading-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+/* Buttons: a light sweep crosses on hover; the primary button breathes a soft halo. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in oklab, #fff 35%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button:hover:not(:disabled)::before {
+    transition: transform 0.7s var(--ease);
+    transform: translateX(120%);
+  }
+  .hero .button.primary {
+    animation: halo 2.8s ease-in-out infinite;
+  }
+}
+@keyframes halo {
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+}
+
+/* Navigation: links lift slightly, and the brand logo orbit spins on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav a {
+    transition:
+      color 0.2s,
+      background 0.2s,
+      transform 0.25s var(--ease);
+  }
+  .nav a:hover {
+    transform: translateY(-1px);
+  }
+  .brand:hover .brand-logo-orbit {
+    animation: spin 2.4s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .brand:hover .brand-logo-dot {
+    animation: halo-dot 1s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes halo-dot {
+  to {
+    transform: scale(1.4);
+  }
+}
+
+/* Home tiles: the symbol lifts and the icon swings when hovered. */
+@media (prefers-reduced-motion: no-preference) {
+  .quick-card .tile-symbol,
+  .quick-card .tile-icon {
+    transition: transform 0.45s var(--ease);
+  }
+  .quick-card:hover .tile-symbol {
+    transform: translateY(-6px) scale(1.08) rotate(-4deg);
+  }
+  .quick-card:hover .tile-icon {
+    transform: rotate(-12deg) scale(1.1);
+  }
+}
+
+/* Drive folders: the folder icon pops and the arrow nudges forward. */
+@media (prefers-reduced-motion: no-preference) {
+  .drive-entry-icon,
+  .drive-entry-arrow {
+    transition: transform 0.35s var(--ease);
+  }
+  .drive-entry:hover .drive-entry-icon {
+    transform: translateY(-3px) rotate(-8deg) scale(1.08);
+  }
+  .drive-entry:hover .drive-entry-arrow {
+    transform: translateX(4px);
+  }
+  [dir='rtl'] .drive-entry:hover .drive-entry-arrow {
+    transform: translateX(-4px) scaleX(-1);
+  }
+  .group-card .card-icon {
+    transition: transform 0.35s var(--ease);
+  }
+  .group-card:not(.type-card):hover .card-icon {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}
+
+/* Cards in long lists also rise into place as they scroll in (browsers with scroll timelines). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .drive-browser-grid > .group-card,
+    .card-grid > .group-card {
+      animation: card-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+  }
+}
+
+/* Developer card: the orbit inside the monogram turns. Profile photo: a slowly turning gradient ring. */
+.profile-avatar-wrap {
+  isolation: isolate;
+}
+.profile-avatar-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--primary), var(--gold), var(--mint), var(--primary));
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-avatar-wrap::before {
+    animation: spin 8s linear infinite;
+  }
+  .dev-monogram i {
+    animation: monogram-orbit 9s linear infinite;
+  }
+}
+@keyframes monogram-orbit {
+  from {
+    transform: rotate(-30deg) scaleY(0.4);
+  }
+  to {
+    transform: rotate(330deg) scaleY(0.4);
+  }
+}
+
+/* Footer: a thin animated gradient line across its top edge. */
+.footer {
+  position: relative;
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), var(--gold), var(--mint), transparent);
+  background-size: 200% 100%;
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer::before {
+    animation: line-flow 6s linear infinite;
+  }
+}
+@keyframes line-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Second motion pass: pointer effects, borders, shimmer and scroll-linked details ---------- */
+
+/* A soft light that trails the mouse across the page. */
+.cursor-glow {
+  position: fixed;
+  top: -180px;
+  left: -180px;
+  z-index: 0;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 16%, transparent), transparent 62%);
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    translate 0.18s linear;
+}
+.cursor-glow.on {
+  opacity: 1;
+}
+
+/* Sparks thrown out from a click. */
+.spark-burst {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.spark-burst i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: spark 0.75s var(--ease) forwards;
+}
+.spark-burst i:nth-child(3n) {
+  background: var(--mint);
+}
+.spark-burst i:nth-child(3n + 1) {
+  background: var(--primary);
+}
+@keyframes spark {
+  to {
+    transform: rotate(var(--a)) translateX(var(--r)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* The molecule network behind the hero. */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.molecule-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  opacity: 0.7;
+}
+
+/* 3D tilt toward the pointer, and buttons that lean to it. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .quick-card:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px)
+      scale(1.02);
+  }
+  :is(.group-card, .drive-entry):hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  }
+  :is(.stat, .dev-card, .contact-chip):hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  :is(.quick-card, .group-card, .drive-entry, .stat, .dev-card, .contact-chip) {
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.35s var(--ease),
+      border-color 0.35s;
+  }
+  :is(.button, .icon-btn, .type-filter, .filter, .avatar-mini) {
+    transition:
+      translate 0.25s var(--ease),
+      transform 0.25s var(--ease),
+      background 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      box-shadow 0.25s;
+  }
+}
+
+/* A colour ring runs around cards while hovered. */
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.group-card, .quick-card, .drive-entry, .dev-card, .idea-band):hover {
+    border-color: transparent;
+    background:
+      radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 50%),
+          color-mix(in oklab, var(--tc, var(--primary)) 14%, transparent),
+          transparent 70%
+        )
+        padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      conic-gradient(
+          from var(--angle),
+          var(--tc, var(--primary)),
+          var(--gold),
+          var(--mint),
+          var(--tc, var(--primary))
+        )
+        border-box;
+    animation: ring-turn 3s linear infinite;
+  }
+}
+@keyframes ring-turn {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* The hero's coloured words shimmer; its eyebrow dot pulses. */
+.hero-accent {
+  background: linear-gradient(
+    100deg,
+    var(--primary) 20%,
+    var(--mint) 40%,
+    var(--gold) 55%,
+    var(--primary) 75%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Room for Arabic dots below the line, which the text clip would otherwise cut off. */
+  padding-block: 0.08em 0.3em;
+  margin-block: -0.08em -0.3em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .can-animate .hero-accent {
+    animation:
+      word-in 0.8s var(--ease) both 0.4s,
+      shimmer 6s linear infinite 1.2s;
+  }
+  .eyebrow-dot {
+    animation: dot-pulse 1.8s ease-out infinite;
+  }
+  .section-index {
+    background: linear-gradient(90deg, currentColor 30%, var(--gold) 50%, currentColor 70%);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -250% 0;
+  }
+}
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--mint) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* The logo turns as the page scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0px 120px)) {
+    .brand-logo {
+      animation: logo-turn linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes logo-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* A light sweep crosses the dhikr strip every few seconds. */
+.dhikr {
+  position: relative;
+  overflow: hidden;
+}
+.dhikr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    color-mix(in oklab, #fff 18%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dhikr::after {
+    animation: sweep 5s ease-in-out infinite 1s;
+  }
+}
+@keyframes sweep {
+  40%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Home tiles: a little electron orbits each tile's symbol. */
+.element-tile .tile-symbol {
+  position: relative;
+}
+.element-tile .tile-symbol::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .element-tile .tile-symbol::after {
+    opacity: 0.9;
+    animation: tile-orbit 4s linear infinite;
+  }
+  .element-tile:nth-child(2n) .tile-symbol::after {
+    animation-duration: 5.5s;
+    animation-direction: reverse;
+    background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+  }
+}
+@keyframes tile-orbit {
+  from {
+    transform: rotate(0deg) translateX(46px) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(46px) rotate(-360deg);
+  }
+}
+
+/* Section titles draw a gradient line under themselves as they scroll in. */
+.bottom-heading h2,
+.contacts h2,
+.profile-section-head h2 {
+  position: relative;
+  padding-bottom: 10px;
+}
+.bottom-heading h2::after,
+.contacts h2::after,
+.profile-section-head h2::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 64px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--gold), var(--mint));
+  transform-origin: var(--start-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .bottom-heading h2::after,
+    .contacts h2::after,
+    .profile-section-head h2::after {
+      animation: line-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 40%;
+    }
+  }
+}
+@keyframes line-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Stronger page changes: the new page zooms and un-blurs into place. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(page) {
+    animation: 0.5s var(--ease) both page-zoom-in;
+  }
+  ::view-transition-old(page) {
+    animation: 0.22s ease both page-zoom-out;
+  }
+}
+@keyframes page-zoom-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    filter: blur(8px);
+  }
+}
+@keyframes page-zoom-out {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(4px);
+  }
+}
+
+/* The type filter that is switched on bounces once. */
+@media (prefers-reduced-motion: no-preference) {
+  .type-filter.active,
+  .filter.active {
+    animation: pop 0.45s var(--ease);
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+/* Folder entries: the folder icon lid wiggles open while hovered. */
+@media (prefers-reduced-motion: no-preference) {
+  .drive-entry:hover .drive-entry-icon .ico {
+    animation: lid 0.9s var(--ease) infinite alternate;
+    transform-origin: 20% 80%;
+  }
+}
+@keyframes lid {
+  to {
+    transform: rotate(-10deg) translateY(-1px);
+  }
+}

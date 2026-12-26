@@ -55,8 +55,7 @@
       "category": "موارد",
       "url": "https://chat.whatsapp.com/Bxfdg5f1mXfFN3dgOlR9C5?s=cl&p=a&mlu=0&ilr=4",
       "kind": "whatsapp",
-      "note": "مجموعة للاستفسار عن أدوات المعمل والبالطو.",
-      "noteEn": "A group for questions about lab tools and lab coats."
+      "note": "مجموعة للاستفسار عن أدوات المعمل والبالطو."
     },
     {
       "id": "algebra-b",
@@ -71,7 +70,7 @@
     {
       "id": "materials-2024-25",
       "title": "ماتيريال 2024/2025",
-      "titleEn": "Study materials · 2024/2025",
+      "titleEn": "Study materials · 2024/25",
       "category": "دفعة 2024/2025",
       "url": "https://drive.google.com/drive/folders/1hvZIcXA4Xc45X_YXJXnK9V0q5CC6Ye1W",
       "kind": "drive",
@@ -170,8 +169,8 @@
     },
     {
       "id": "materials-2025-26",
-      "title": "ماتيريال 2025/2026",
-      "titleEn": "Study materials · 2025/2026",
+      "title": "ماتيريال 2025/2026 ",
+      "titleEn": "Study materials · Group B 2026",
       "category": "دفعة 2025/2026",
       "url": "https://drive.google.com/drive/folders/1WhpUU4jCUmcOwdapwVRDK5UIK5b7xuU4",
       "kind": "drive",
@@ -247,9 +246,9 @@
     {
       "id": "materials-2026-27",
       "title": "ماتيريال 2026/2027",
-      "titleEn": "Study materials · 2026/2027",
+      "titleEn": "Study materials · 2026/27",
       "category": "دفعة 2026/2027",
-      "url": "https://drive.google.com/drive/folders/1NEofbClxNNOd8U-NRnDLNU0vdYERYW2W",
+      "url": "https://drive.google.com/drive/folders/10egV3LBAs9fEo3HjghyjnsQBuzcdnvgX",
       "kind": "drive",
       "file": true,
       "note": "Drive مقسم مباشرةً إلى مجلدات المواد.",
@@ -297,8 +296,7 @@
       "category": "الإرشاد الأكاديمي",
       "url": "https://chat.whatsapp.com/FrV7ta64hH89bCtlZcYomq?s=cl&p=a&mlu=4&ilr=4",
       "kind": "whatsapp",
-      "note": "انضم إلى مجموعة المرشد الأكاديمي المسجل لك فقط.",
-      "noteEn": "Join only the group of the academic advisor assigned to you."
+      "note": "انضم إلى مجموعة المرشد الأكاديمي المسجل لك فقط."
     },
     {
       "id": "advisor-mahmoud",
@@ -331,8 +329,7 @@
       "category": "الإرشاد الأكاديمي",
       "url": "https://chat.whatsapp.com/DFXEGbopI2d1IeQ4GFMGnC",
       "kind": "whatsapp",
-      "note": "يرجى التواصل معه على الخاص للحصول على رابط التسجيل المشار إليه في الإعلان.",
-      "noteEn": "Please message him privately to get the registration link mentioned in the announcement."
+      "note": "يرجى التواصل معه على الخاص للحصول على رابط التسجيل المشار إليه في الإعلان."
     },
     {
       "id": "advisor-wael",
@@ -381,8 +378,7 @@
       "category": "جروبات الدفعة الرسمية",
       "url": "https://chat.whatsapp.com/GuQbyb1slil1z3kPcMTlS4?s=cl&p=i&mlu=4&ilr=4",
       "kind": "whatsapp",
-      "note": "اختر جروبًا واحدًا فقط من الجروبين الرسميين. الجروبات للطلاب المقيدين بالدفعة فقط.",
-      "noteEn": "Choose only one of the two official groups. The groups are for students enrolled in this class only."
+      "note": "اختر جروبًا واحدًا فقط من الجروبين الرسميين. الجروبات للطلاب المقيدين بالدفعة فقط."
     },
     {
       "id": "cohort-b",
@@ -391,8 +387,7 @@
       "category": "جروبات الدفعة الرسمية",
       "url": "https://chat.whatsapp.com/IdeykcrOnFO2EMFrYgQtKi?s=cl&p=i&mlu=4&ilr=4",
       "kind": "whatsapp",
-      "note": "اختر جروبًا واحدًا فقط. لا ترسل طلب انضمام للجروبين معًا.",
-      "noteEn": "Choose only one group. Do not request to join both."
+      "note": "اختر جروبًا واحدًا فقط. لا ترسل طلب انضمام للجروبين معًا."
     },
     {
       "id": "biology",
