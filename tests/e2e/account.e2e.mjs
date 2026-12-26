@@ -83,6 +83,28 @@ await page.fill('#login-form [name=password]', password);
 await page.click('#login-form [type=submit]');
 await page.waitForFunction(() => localStorage.getItem('cs-profile'));
 step('sign out, then sign in with the password');
+// The bar shrinks on the way down; the notifications that hang from it have to stay on the screen.
+await page.waitForTimeout(1500);
+await page.goto(origin);
+await page.waitForSelector('#inbox-btn');
+await page.waitForTimeout(1500);
+for (let i = 0; i < 6; i++) {
+  await page.evaluate(() => window.scrollBy(0, 80));
+  await page.waitForTimeout(40);
+}
+await page.waitForTimeout(1200);
+await page.click('#inbox-btn');
+await page.waitForTimeout(1500);
+const place = await page.evaluate(() => {
+  const box = (name) => document.querySelector(name).getBoundingClientRect();
+  return { bar: box('.topbar').bottom, panel: box('.inbox-pop').toJSON(), width: window.innerWidth };
+});
+assert.ok(
+  place.panel.left >= 0 && place.panel.right <= place.width && place.panel.top >= place.bar,
+  JSON.stringify(place),
+);
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/inbox-open.png` });
+step('the notifications open under the bar after scrolling');
 assert.deepEqual(problems, []);
 step('no browser error on the whole path');
 
@@ -106,7 +128,7 @@ if (process.env.ADMIN_PASSWORD) {
   const added = await api(
     '/api/admin/subjects',
     'POST',
-    { title, url: 'https://example.com/x', category: 'اختبار' },
+    { title, url: `https://example.com/${Date.now()}`, category: 'اختبار' },
     cookie,
   );
   assert.ok(added.status < 300, JSON.stringify(added.data));

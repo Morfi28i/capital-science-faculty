@@ -13,7 +13,7 @@ const root = path.dirname(fileURLToPath(import.meta.url)),
   out = path.join(root, 'dist');
 // Bundled into app.js, admin.js and assets/, so their sources are not published separately.
 const bundled =
-  /^(app|admin|slides|slides-draw|firebase-auth|adhkar|motion|glass|facts)\.js$|^(site|dash|squeeze)$/;
+  /^(app|admin|slides|slides-draw|firebase-auth|adhkar|motion|glass|glass-motion|facts)\.js$|^(site|dash|squeeze)$/;
 
 let config = {};
 try {

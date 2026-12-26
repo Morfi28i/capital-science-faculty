@@ -1,4 +1,5 @@
 import { refreshGlass } from '/glass.js';
+import { moveGlass } from '/glass-motion.js';
 
 // Shared by the site and the dashboard: the moving background, the reading progress bar and the
 // pointer effects (card glow and tilt, leaning buttons, cursor light, click sparks).
@@ -6,6 +7,7 @@ import { refreshGlass } from '/glass.js';
 // progress bar. It is added once to <body>, so page changes do not restart it.
 export function startMotion() {
   refreshGlass();
+  moveGlass();
   if (document.querySelector('.ambient')) return;
   const glyphs = ['π', 'Σ', 'Δ', 'λ', '∫', 'H₂O', 'e⁻', 'Ω', '√x', 'C₆H₆', 'ƒ(x)', '∞'];
   document.body.insertAdjacentHTML(

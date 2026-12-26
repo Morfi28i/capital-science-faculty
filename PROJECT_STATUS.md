@@ -1,9 +1,9 @@
 # Capital Science: status (`PROJECT_STATUS.md`)
 
-> Rules: [AGENTS.md](AGENTS.md). Sorted P0, P1, P2. Version 2.0.0, 2026-12-26. Live: <https://capital-science-faculty.vercel.app>
+> Rules: [AGENTS.md](AGENTS.md). Sorted P0, P1, P2. Version 2.1.0, 2026-12-26. Live: <https://capital-science-faculty.vercel.app>
 
 ## 1. In progress
-- [ ] **T-20 (P0) Finish v2.0.0.** *Release engineer.* Live since 2026-12-26 (`f6a0e3e`): all pages opened on the real domain. Left: push the fix in `.github/workflows/checks.yml` (the first GitHub check stopped before running because pnpm was not installed yet).
+Nothing.
 
 ## 2. Up next
 ### P0
@@ -27,7 +27,9 @@
 - [x] **T-06 Titles, descriptions, share picture, sitemap, robots.** `server/pages.js`
 - [x] **T-07 Checks:** 18 Node tests, 24 Python tests, 12 site checks and 6 account checks in a real browser.
 - [x] **T-08 Liquid glass on the floating layer.** `styles/17-glass.css`, `public/glass.js`. Readable over pure black and white, off for reduced transparency and weak devices. Speed scores were not measured again after it.
-- [x] **T-25 Developer's WhatsApp number corrected** (confirmed by Morfi). `public/site/home.js`
+- [x] **T-20 v2.0.0 released** (`f6a0e3e`), and the automatic GitHub check fixed and passing (`75f5494`).
+- [x] **T-28 v2.1.0 released: glass that moves.** `public/glass-motion.js`, `styles/17-glass.css`. Not tried on a real iPhone yet (T-24). Notes: [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md)
+- [x] **T-25 Developer's WhatsApp number corrected** (confirmed by Morfi, live in `1feafcf`). `public/site/home.js`
 
 ## 4. Who it is for
 | Person | Needs | Main path |

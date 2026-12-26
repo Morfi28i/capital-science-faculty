@@ -11,6 +11,40 @@
   --glass-light: light-dark(#ffffffd9, #ffffff3d);
   --glass-shade: light-dark(#1d463214, #0006);
   --glass-rim: light-dark(#1d46321f, #ffffff1f);
+  /* The light that runs over the glass (public/glass-motion.js). Faint inside, where text sits; bright on the rim. */
+  --glass-bloom: light-dark(#ffffffe6, #ffffff12);
+  --glass-spark: light-dark(#ffffff, #ffffffd9);
+  --spring: linear(
+    0,
+    0.093,
+    0.309,
+    0.567,
+    0.808,
+    0.996,
+    1.117,
+    1.175,
+    1.181,
+    1.155,
+    1.111,
+    1.063,
+    1.022,
+    0.992,
+    0.974,
+    0.967,
+    0.968,
+    0.974,
+    0.983,
+    0.991,
+    0.998,
+    1.003,
+    1.006,
+    1.006,
+    1.006,
+    1.004,
+    1.003,
+    1.001,
+    1
+  );
   --glass-drop: 0 1px 2px light-dark(#1d463214, #0004), 0 14px 36px -16px light-dark(#1d463252, #000c);
 }
 .topbar::before,
@@ -25,6 +59,11 @@
 .slides-dialog,
 .admin-dialog {
   background:
+    radial-gradient(
+      190px 48px at var(--lx, -400px) 0,
+      color-mix(in srgb, var(--glass-bloom) calc(var(--glow, 0) * 100%), transparent),
+      transparent
+    ),
     linear-gradient(
       160deg,
       color-mix(in srgb, var(--glass-light) 55%, transparent),
@@ -124,7 +163,9 @@
 }
 @media (max-width: 1140px) {
   .nav {
-    inset: calc(var(--bar-gap) + var(--topbar-h, 60px) + 8px) var(--gutter) auto;
+    /* Hung from the bar, not from the screen: a bar that is being pulled would carry a fixed panel off its place. */
+    position: absolute;
+    inset: calc(100% + 8px) 0 auto;
   }
   .nav.nav-open {
     --glass-solid: 82%;
@@ -140,8 +181,14 @@
     padding-inline-start: 10px;
     gap: 8px;
   }
-  .inbox-pop {
-    top: calc(var(--bar-gap) + var(--topbar-h, 54px) + 8px);
+  .topbar .inbox-wrap {
+    position: static;
+  }
+  .topbar .inbox-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline: 0;
+    width: auto;
   }
 }
 
@@ -181,6 +228,134 @@
   background: light-dark(#17241c66, #0009);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* ---------- It moves like a liquid ---------- */
+/* The spark on the rim: a ring one and a half pixels thick, lit only near --lx. */
+.topbar::after,
+.dhikr::before,
+.inbox-pop::after,
+.float-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(150px 120px at var(--lx, -400px) 50%, var(--glass-spark), transparent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: var(--glow, 0);
+  pointer-events: none;
+}
+/* public/glass-motion.js pulls and shrinks the whole bar, from its top edge. */
+.topbar,
+.dhikr {
+  transform-origin: 50% 0;
+}
+.topbar::after {
+  z-index: -1;
+}
+/* The strip clips what leaves it. */
+.dhikr::before {
+  inset: 0;
+}
+.nav-drop {
+  display: none;
+}
+@media (min-width: 1141px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nav {
+    position: relative;
+  }
+  .nav-drop {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 999px;
+    background:
+      linear-gradient(180deg, light-dark(#fff, #ffffff2e), transparent 60%),
+      color-mix(in srgb, light-dark(var(--mint), var(--primary)) 24%, transparent);
+    box-shadow:
+      inset 0 1.5px 1px -0.5px light-dark(#fff, #ffffff8c),
+      inset 0 -1px 1px -0.5px light-dark(#fff, #ffffff47),
+      inset 0 0 0 1px color-mix(in srgb, var(--primary) 26%, transparent),
+      0 6px 14px -8px light-dark(#1d463280, #000);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .nav-drop.on {
+    opacity: 1;
+  }
+  .nav.has-drop a:hover:not([aria-current]) {
+    background: none;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons give under the finger and spring back. */
+  .topbar :is(.icon-btn, .avatar-mini) {
+    transition:
+      transform 0.6s var(--spring),
+      background 0.2s,
+      color 0.2s;
+  }
+  .topbar :is(.icon-btn, .avatar-mini):active {
+    transform: scale(1.12, 0.84);
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+  }
+  /* Panels swell out of the button that opened them, like a drop let go. */
+  .inbox-pop:not([hidden]):not(.closing) {
+    animation: drop-open 0.7s var(--spring) both;
+  }
+  :is(.report-dialog, .slides-dialog, .admin-dialog)[open] {
+    animation: drop-rise 0.65s var(--spring) both;
+  }
+  @keyframes drop-open {
+    from {
+      opacity: 0;
+      transform: translateY(-26px) scale(0.24, 0.1);
+      border-radius: 90px;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes drop-rise {
+    from {
+      opacity: 0;
+      transform: translateY(46px) scale(0.72, 0.5);
+      border-radius: 90px;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1140px) and (prefers-reduced-motion: no-preference) {
+  .nav {
+    transform: translateY(-24px) scale(0.24, 0.1);
+    transform-origin: top right;
+  }
+  [dir='rtl'] .nav {
+    transform-origin: top left;
+  }
+  .nav.nav-open {
+    transition:
+      opacity 0.16s,
+      transform 0.7s var(--spring),
+      visibility 0s;
+  }
+  .nav.nav-open a {
+    animation: inbox-item-in 0.4s var(--ease) both;
+    animation-delay: calc(60ms + 28ms * var(--i, 0));
+  }
 }
 
 /* ---------- How much of it a device gets ---------- */

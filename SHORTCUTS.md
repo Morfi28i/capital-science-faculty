@@ -37,6 +37,7 @@ Line numbers are from 2026-12-26. A test fails when a file or symbol listed here
 | Slide drawing | [public/slides-draw.js](public/slides-draw.js) | `drawSlide` (#L420) |
 | Colours and spacing | [styles/01-base.css](styles/01-base.css) | `--primary` (#L19) |
 | Liquid glass: which devices get it | [public/glass.js](public/glass.js) | `refreshGlass` (#L83), `lensMap` (#L17) |
+| Liquid glass: how it moves | [public/glass-motion.js](public/glass-motion.js) | `moveGlass` (#L173), `pullShape` (#L44), `onScroll` (#L131) |
 | Liquid glass: the material | [styles/17-glass.css](styles/17-glass.css) | `--glass-solid` (#L9), `--glass-blur` (#L10) |
 | Build | [build.js](build.js) | `bundled` (#L15) |
 | Security headers | [vercel.json](vercel.json) | `Content-Security-Policy` (#L74) |
